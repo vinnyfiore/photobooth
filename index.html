@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Photobooth</title>
+<meta name="claude:search" content="A tablet photobooth with a red curtain look. Pick a layout such as a photo strip, a grid or a sticker, take the photos with a countdown, choose a look, paper and caption, then print to a Liene Amber M110 over Bluetooth or save the picture. Also known as a photo booth, selfie station or party camera.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#24090f;--red:#b01c31;--deep:#7d0f20;--paper:#fff;--aqua:#86e3d6;--soft:#f6eceb;--line:#e2cfcd;--mute:#6d4a4d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;background:var(--red) repeating-linear-gradient(90deg,#8d1325 0,#b01c31 26px,#c9293f 46px,#b01c31 62px,#8d1325 84px);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:"Bagel Fat One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:32px;white-space:nowrap}h2{font-size:26px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--soft);font-weight:600;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #0c7d70;outline-offset:2px}
+[hidden]{display:none!important}
+.go{background:var(--aqua);font-size:20px;font-weight:700;min-height:60px;border-radius:30px;padding:10px 32px}
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 350px}
+.stage{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:18px;padding:max(22px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.fit{container-type:size;display:grid;place-items:center}
+.win{position:relative;width:min(100cqw,100cqh*var(--ar,1.33));aspect-ratio:var(--ar,1.33);background:#1c070b;border:10px solid #fff;border-radius:26px;overflow:hidden;box-shadow:0 10px 0 #5d0916}
+.win video,.win>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.win video.mir{transform:scaleX(-1)}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:min(46cqw,46cqh);color:#fff;-webkit-text-stroke:3px var(--ink);pointer-events:none}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.on{animation:fl .5s ease-out}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.note{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border-radius:12px;padding:12px 14px}
+#print{max-width:100cqw;max-height:100cqh;box-shadow:0 10px 0 #5d0916;border-radius:4px;background:#fff}
+.bar{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:8px}.dots i{width:16px;height:16px;border-radius:50%;border:3px solid #fff}.dots i.on{background:#fff}
+.rail{background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 28px 20px;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chip{display:flex;align-items:center;gap:8px;font-size:14px;border-radius:22px}
+.chip i{flex:none;width:10px;height:10px;border-radius:50%;background:#a58a8b}.chip i.ok{background:#0f9d6b}.chip i.bad{background:#c8102e}
+fieldset{border:0;margin:0;padding:0}legend,.lab{font-weight:700;padding:0;margin-bottom:8px;display:block}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opts.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opts button{padding:8px 4px;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;border:3px solid transparent}
+.opts button[aria-pressed=true]{border-color:var(--ink);background:#fff}
+.opts svg{height:52px;max-width:100%}
+.sw{width:34px;height:34px;border-radius:50%;border:1px solid var(--line)}
+input[type=text]{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;font-size:16px;-webkit-user-select:text;user-select:text}
+label.ck{display:flex;align-items:center;gap:10px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--deep)}
+input[type=range]{width:100%;height:44px;accent-color:var(--deep)}
+.step{display:flex;align-items:center;justify-content:space-between}.step span{display:flex;align-items:center;gap:14px;font-size:22px}
+.step button{width:48px;font-size:22px;padding:0}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shots button{padding:0;overflow:hidden;min-height:0;border-radius:8px}.shots canvas{display:block;width:100%}
+.prog{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.prog i{display:block;height:100%;width:0;background:#0f9d6b}
+.msg{margin:0}.msg.bad{color:#a30d24;font-weight:600}
+small{font-size:14px;color:var(--mute);display:block}
+dialog{border:0;border-radius:22px;padding:24px;width:min(560px,calc(100vw - 32px));max-height:88vh;overflow:auto;color:var(--ink)}
+dialog::backdrop{background:rgba(36,9,15,.6)}
+dialog>*+*{margin-top:16px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:var(--soft);border-radius:12px;padding:12px;max-height:200px;overflow:auto;margin-bottom:0;-webkit-user-select:text;user-select:text}
+.two{display:flex;gap:10px;flex-wrap:wrap}.two button{flex:1 1 150px}
+@media(max-width:820px),(max-aspect-ratio:1/1){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:60% minmax(0,1fr)}
+ .rail{padding-inline:max(24px,env(safe-area-inset-left))}
+ .opts{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+}
+@media(max-width:600px){.stage{padding-inline:14px}.go{font-size:18px;padding-inline:22px;min-height:52px}.win{border-width:6px}}
+@media(prefers-reduced-motion:reduce){.flash.on{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <main class="stage">
+  <div class="fit">
+   <div class="win" id="win">
+    <svg class="scene" id="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+     <defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f3b7a5"/><stop offset="1" stop-color="#e48d86"/></linearGradient></defs>
+     <rect x="-300" y="-300" width="1000" height="900" fill="url(#wall)"/>
+     <rect x="-300" y="236" width="1000" height="400" fill="#5d0916"/>
+     <ellipse cx="206" cy="262" rx="74" ry="11" fill="#3e050e"/>
+     <path d="M193 178h14v72h-14z" fill="#cfd8da"/><path d="M200 178h7v72h-7z" fill="#93a3a7"/>
+     <path d="M158 262q42-26 84 0z" fill="#aebcc0"/>
+     <ellipse cx="200" cy="180" rx="52" ry="11" fill="#1f6d66"/><ellipse cx="200" cy="172" rx="52" ry="13" fill="#86e3d6"/><ellipse cx="190" cy="169" rx="30" ry="6" fill="#b8f3ea"/>
+     <g fill="#fff"><rect x="262" y="40" width="42" height="122" rx="2" transform="rotate(5 283 100)"/></g>
+     <g transform="rotate(5 283 100)" fill="#24090f"><rect x="267" y="45" width="32" height="24"/><rect x="267" y="73" width="32" height="24"/><rect x="267" y="101" width="32" height="24"/><rect x="267" y="129" width="32" height="24"/></g>
+     <g transform="rotate(5 283 100)" fill="#f3b7a5"><circle cx="279" cy="58" r="6"/><circle cx="290" cy="59" r="5"/><circle cx="283" cy="86" r="7"/><circle cx="277" cy="115" r="6"/><circle cx="289" cy="113" r="6"/><circle cx="283" cy="142" r="8"/></g>
+     <path d="M-300-300H96q10 180-14 330-14 90-26 300H-300z" fill="#b01c31"/>
+     <path d="M96-300q10 180-14 330-14 90-26 300H26Q62 60 60-300z" fill="#7d0f20"/><path d="M20-300q4 330-22 630h-18Q12 40 0-300z" fill="#8d1325"/>
+     <path d="M700-300H346q-6 200 8 330 8 90 14 300h332z" fill="#b01c31"/><path d="M346-300q-6 200 8 330 8 90 14 300h22Q372 60 376-300z" fill="#d2344b"/>
+    </svg>
+    <video id="video" class="mir" playsinline muted autoplay hidden></video>
+    <canvas id="frozen" hidden></canvas>
+    <div class="count num" id="count" aria-live="assertive"></div>
+    <div class="flash" id="flash"></div>
+    <div class="note" id="camnote" role="status" hidden></div>
+   </div>
+   <canvas id="print" hidden aria-label="Your finished print"></canvas>
+  </div>
+  <div class="bar">
+   <div class="dots" id="dots"></div>
+   <button class="go" id="shoot">Open the camera</button>
+   <button id="flip" hidden>Flip camera</button>
+   <button id="stop" hidden>Stop</button>
+   <button id="again" hidden>New photos</button>
+  </div>
+  <input type="file" id="file" accept="image/*" capture="user" hidden>
+ </main>
+ <aside class="rail">
+  <div class="top"><h1 id="title">Photobooth</h1><button class="chip" id="chip"><i id="led"></i><span id="chipt">Printer</span></button></div>
+  <section id="out" hidden>
+   <div class="step"><b>Copies</b><span><button id="less" aria-label="Fewer copies">−</button><b id="copies">1</b><button id="more" aria-label="More copies">+</button></span></div>
+   <div class="two" style="margin-top:12px"><button class="go" id="doprint">Print</button><button class="go" id="save" style="background:var(--soft)">Save</button></div>
+   <div class="prog" id="prog" style="margin-top:14px" hidden><i id="fill"></i></div>
+   <p class="msg" id="msg" role="status" style="margin-top:10px"></p>
+  </section>
+  <section id="retake" hidden><span class="lab">Tap a photo to retake it</span><div class="shots" id="shots"></div></section>
+  <fieldset id="fl"><legend>Layout</legend><div class="opts" id="layouts"></div></fieldset>
+  <fieldset><legend>Look</legend><div class="opts five" id="looks"></div></fieldset>
+  <fieldset><legend>Paper</legend><div class="opts five" id="papers"></div></fieldset>
+  <div><label class="lab" for="caption">Caption</label><input type="text" id="caption" maxlength="28" autocomplete="off"><label class="ck"><input type="checkbox" id="date"> Add today’s date</label></div>
+  <fieldset id="ft"><legend>Countdown</legend><div class="opts" id="timers"></div><label class="ck"><input type="checkbox" id="beep"> Beep while counting</label></fieldset>
+ </aside>
+</div>
+
+<dialog id="dlg" aria-labelledby="dh">
+ <div class="top"><h2 id="dh">Printer</h2><button id="close">Done</button></div>
+ <p class="msg" id="pstat" role="status"></p>
+ <div id="nobt" hidden>
+  <p class="msg">This browser can’t reach Bluetooth, so printing from here won’t work. Safari and Chrome on iPad don’t offer it to web pages. Open this page in <a href="https://apps.apple.com/app/id1492822055">Bluefy</a>, a free browser that does.</p>
+  <p class="msg" id="framed" style="margin-top:8px" hidden>Already in Bluefy? Then Bluetooth is being held back because this page sits inside claude.ai, and it needs a web address of its own.</p>
+  <small style="margin-top:8px">You can still take photos and save them here.</small>
+ </div>
+ <div class="two" id="yesbt"><button id="conn" style="background:var(--aqua)">Connect printer</button><button id="connall">Show all Bluetooth devices</button><button id="test" disabled>Print test card (1 sheet)</button></div>
+ <small>Turn the printer on and close the Liene app first, since the app may hold the connection.</small>
+ <div><label class="lab" for="bright" style="margin:0">Print brightness <span id="brv"></span></label><input type="range" id="bright" min="-20" max="40" step="5"><small>Raise this if prints come out darker than the screen.</small></div>
+ <label class="ck"><input type="checkbox" id="mirror"> Print photos mirrored, as on screen</label>
+ <details><summary style="min-height:44px;padding-top:10px;cursor:pointer;font-weight:600">Connection log</summary><pre id="log"></pre><button id="copy" style="margin-top:8px">Copy log</button></details>
+</dialog>
+
+<script>
+{
+const framed=window.top!==window;
+/* inside another site's frame, some browsers never answer; don't wait for ever */
+const answer=(p,ms,text)=>framed?Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(text)),ms))]):p;
+const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- printer: Liene/Hannto frames over Bluetooth LE ----------
+   Works from published notes on sibling Liene printers. Bytes:
+   7E, version 100, 0, type, 6, encoding, terminal u32, serial u32,
+   total u16, number u16, attributes u16 (length | split flag), body, checksum, 7E */
+const uid=x=>`0000${x}-0000-1000-8000-00805f9b34fb`;
+const PROFILES=[
+ {name:'ff00',svc:uid('ff00'),write:uid('ff02'),notify:uid('ff01'),ack:uid('ff03')},
+ {name:'serial',svc:'49535343-fe7d-4ae5-8fa9-9fafd205e455',write:'49535343-8841-43f4-a8d4-ecbe34729bb3',notify:'49535343-1e4d-4bd9-ba61-23c647249616'}];
+const WRITE_MAX=182, CHUNK=156, MEDIA={'4x6':[5012,2010],'3x3':[5009,2020]};
+const ALERTS={5401:'The printer is out of paper. Load some and it will carry on.',5402:'The printer is out of paper. Load some and it will carry on.',5403:'The paper is jammed. Clear it and the printer will carry on.',8101:'The ink cartridge is empty. Replace it and the printer will carry on.'};
+const lines=[];
+function log(s){const d=new Date();lines.push(d.toTimeString().slice(0,8)+' '+s);if(lines.length>300)lines.shift();$('log').textContent=lines.join('\n')}
+
+function frame(body,{type=1,enc=3,sn=1,total=1,num=1,split=false}={}){
+ const f=new Uint8Array(body.length+22),v=new DataView(f.buffer);
+ f[0]=0x7e;f[1]=100;f[3]=type;f[4]=6;f[5]=enc;
+ v.setUint32(10,sn,true);v.setUint16(14,total,true);v.setUint16(16,num,true);
+ v.setUint16(18,body.length|(split?0x2000:0),true);f.set(body,20);
+ let s=0;for(let i=1;i<f.length-2;i++)s=(s+f[i])&255;
+ f[f.length-2]=s;f[f.length-1]=0x7e;return f}
+
+const printer={dev:null,w:null,prof:null,buf:new Uint8Array(0),wait:new Map(),id:1,credits:0,ackCb:null,fault:null,busy:false,
+ get on(){return !!(this.dev&&this.dev.gatt.connected&&this.w)},
+ async pick(all){
+  const optionalServices=[...PROFILES.map(p=>p.svc),uid('fc00'),uid('fe95')];
+  log('Asking for a device');
+  this.dev=await answer(navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices}:{filters:[{namePrefix:'Liene'},{services:[uid('ff00')]},{services:[uid('fc00')]}],optionalServices}),30000,'The browser never passed your choice back to this page. That happens when the page sits inside claude.ai. It needs a web address of its own to print.');
+  log('Chose '+(this.dev.name||'unnamed device'));
+  this.dev.addEventListener('gattserverdisconnected',()=>{log('Disconnected');this.w=null;this.fail(new Error('The printer disconnected.'));paintPrinter()});
+ },
+ async connect(){
+  this.w=null;this.fault=null;this.buf=new Uint8Array(0);
+  const g=await this.dev.gatt.connect();
+  for(const p of PROFILES){
+   let s;try{s=await g.getPrimaryService(p.svc)}catch(e){log('No '+p.name+' service');continue}
+   const n=await s.getCharacteristic(p.notify);
+   n.addEventListener('characteristicvaluechanged',e=>this.feed(e.target.value));
+   await n.startNotifications();
+   if(p.ack){const a=await s.getCharacteristic(p.ack);a.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;
+     if(v.byteLength===2&&v.getUint8(0)===1&&v.getUint8(1)===1){this.credits++;if(this.ackCb)this.ackCb()}});await a.startNotifications()}
+   this.w=await s.getCharacteristic(p.write);this.prof=p;log('Connected through '+p.name);return}
+  try{const l=await g.getPrimaryServices();log('Services seen: '+(l.map(s=>s.uuid).join(', ')||'none'))}catch(e){log('Could not list services: '+e.message)}
+  g.disconnect();throw new Error('Connected, but this device doesn’t offer a print service this page knows.')},
+ fail(e){for(const p of this.wait.values())p.no(e);this.wait.clear()},
+ feed(dv){
+  const b=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+  /* a fresh header while an old frame is unfinished means the old one was cut short */
+  if(this.buf.length&&b.length>20&&b[0]===0x7e&&(b[1]===100||b[1]===1)&&b[2]===0)this.buf=new Uint8Array(0);
+  const j=new Uint8Array(this.buf.length+b.length);j.set(this.buf);j.set(b,this.buf.length);let d=j;
+  while(d.length>=22){
+   if(d[0]!==0x7e||(d[1]!==100&&d[1]!==1)){d=d.subarray(1);continue}
+   const n=((d[18]|d[19]<<8)&1023)+22;if(d.length<n)break;
+   if(d[n-1]!==0x7e){d=d.subarray(1);continue}
+   const t=new TextDecoder().decode(d.subarray(20,n-2));d=d.subarray(n);
+   log('< '+t.slice(0,300));let m;try{m=JSON.parse(t)}catch(e){continue}
+   if(m&&m.method==='event.rpt_err'){const q=m.params||{};this.fault=new Error('The printer reported an error'+(q.code!==undefined?' ('+q.code+(q.message?', '+q.message:'')+')':'')+'.');this.fail(this.fault);if(this.ackCb)this.ackCb()}
+   else if(m&&this.wait.has(m.id)){this.wait.get(m.id).ok(m);this.wait.delete(m.id)}}
+  this.buf=d.slice()},
+ ack(ms){if(this.credits>0){this.credits--;return Promise.resolve(true)}
+  return new Promise(r=>{const t=setTimeout(()=>{this.ackCb=null;r(false)},ms);
+   this.ackCb=()=>{clearTimeout(t);this.ackCb=null;if(this.credits>0)this.credits--;r(true)}})},
+ async put(b){if(!this.w)throw new Error('The printer disconnected.');
+  if(this.w.writeValueWithoutResponse)await this.w.writeValueWithoutResponse(b);else await this.w.writeValue(b)},
+ async ask(method,params,ms=6000){
+  const id=this.id++,o={id,method,'spec-type':1};if(params!==undefined)o.params=params;
+  const t=JSON.stringify(o);log('> '+t);const f=frame(new TextEncoder().encode(t));
+  let timer;const reply=new Promise((ok,no)=>{this.wait.set(id,{ok,no});
+   timer=setTimeout(()=>{if(!this.wait.delete(id))return;
+    const cut=new TextDecoder().decode(this.buf.subarray(20)),job=cut.match(/"job[-_]id"\s*:\s*(\d+)/);
+    if(this.buf.length)log('Cut-off reply: '+cut.slice(0,200));
+    if(job)ok({id,result:{'job-id':+job[1]}});else{const e=new Error('The printer didn’t answer.');e.quiet=true;no(e)}},ms)});
+  reply.catch(()=>{});
+  try{for(let i=0;i<f.length;i+=WRITE_MAX){this.credits=0;await this.put(f.slice(i,i+WRITE_MAX));if(i+WRITE_MAX<f.length)await this.ack(400)}
+   const m=await reply;
+   if(m.error)throw new Error('The printer refused: '+(m.error.message||'error')+' ('+m.error.code+').');
+   if(m.result&&m.result['error-code'])throw new Error('The printer refused (error '+m.result['error-code']+').');
+   return m.result}
+  finally{clearTimeout(timer);this.wait.delete(id)}},
+ async status(){const r=await this.ask('get-prop',['printer-state','printer-sub-state','printer-state-alerts']);
+  if(!Array.isArray(r))throw new Error('The printer sent a status this page can’t read.');
+  return{state:+r[0],sub:+r[1],alert:+String(r[2]).replace(/\D/g,'')||0}},
+ async send(blob,{size,copies,say}){
+  this.fault=null;const bytes=new Uint8Array(await blob.arrayBuffer()),[ms,mt]=MEDIA[size];
+  const s=await this.status();
+  if(s.state===40)throw new Error('The printer is still busy with another print.');
+  if(s.alert)throw new Error((ALERTS[s.alert]||'The printer shows alert '+s.alert+'.').replace(/ and (it|the printer) will carry on/,', then print again'));
+  const r=await this.ask('print-job',{copies,'document-name':'booth.jpg','file-size':bytes.length,'media-size':ms,'media-type':mt,channel:14864,'document-format':9,'job-type':0},10000);
+  const one=Array.isArray(r)?r.find(x=>x&&typeof x==='object')||{}:r||{},job=one['job-id']??one.job_id;
+  if(!Number.isInteger(job))throw new Error('The printer didn’t accept the print.');
+  const total=Math.ceil(bytes.length/CHUNK);log(`Job ${job}: ${bytes.length} bytes in ${total} pieces`);
+  let paced=!this.prof.ack;const t0=Date.now();
+  try{
+   for(let i=0;i<total;i++){
+    const part=bytes.subarray(i*CHUNK,(i+1)*CHUNK),body=new Uint8Array(part.length+4);
+    new DataView(body.buffer).setUint32(0,job,true);body.set(part,4);
+    this.credits=0;await this.put(frame(body,{type:2,enc:2,sn:i+1,total,num:i+1,split:true}));
+    if(paced)await sleep(25);
+    else if(!await this.ack(i?4000:2000)){if(i)throw new Error('The printer stopped answering.');paced=true;log('No receipts from the printer, so pacing by time')}
+    if(this.fault)throw this.fault;
+    if(i%20===0||i===total-1)say('send',(i+1)/total)}
+  }catch(e){e.started=true;throw e}
+  log('Sent in '+((Date.now()-t0)/1000).toFixed(1)+' s');say('wait',1);
+  let active=false,miss=0;const end=Date.now()+(120+90*copies)*1000,start=Date.now();
+  await sleep(1500);
+  while(Date.now()<end){
+   if(this.fault){this.fault.started=true;throw this.fault}
+   try{const q=await this.status();miss=0;
+    if(q.state===40)active=true;
+    if(q.alert)say('alert',1,ALERTS[q.alert]||'The printer shows alert '+q.alert+'.');
+    else if(q.state===20&&active)return true;
+    else say(active?'print':'wait',1);
+    if(!active&&!q.alert&&Date.now()-start>45000){const e=new Error('The photo was sent, but the printer didn’t start.');e.started=true;throw e}
+   }catch(e){if(!e.quiet){e.started=true;throw e}if(++miss>4)return false}
+   await sleep(2500)}
+  return false}};
+
+/* ---------- layouts, looks and papers (300 dots per inch) ---------- */
+const strip=[];for(let c=0;c<2;c++)for(let i=0;i<4;i++)strip.push([c*600+40,45+i*395,520,375,i]);
+const LAYOUTS=[
+ {id:'strip',name:'Two strips',size:'4x6',w:1200,h:1800,n:4,slots:strip,cap:[[300,1705,520],[900,1705,520]],cut:600},
+ {id:'grid',name:'Four up',size:'4x6',w:1200,h:1800,n:4,slots:[[50,50,530,735,0],[620,50,530,735,1],[50,825,530,735,2],[620,825,530,735,3]],cap:[[600,1675,1060]]},
+ {id:'tall',name:'Portrait',size:'4x6',w:1200,h:1800,n:1,slots:[[60,60,1080,1440,0]],cap:[[600,1645,1060]]},
+ {id:'wide',name:'Group',size:'4x6',w:1800,h:1200,n:1,slots:[[60,60,1680,930,0]],cap:[[900,1092,1600]]},
+ {id:'sticker',name:'3×3 sticker',size:'3x3',w:900,h:900,n:1,slots:[[45,45,810,690,0]],cap:[[450,815,800]]},
+ {id:'mini',name:'3×3 four up',size:'3x3',w:900,h:900,n:4,slots:[[45,45,395,340,0],[460,45,395,340,1],[45,405,395,340,2],[460,405,395,340,3]],cap:[[450,820,800]]}];
+/* each look: colour matrix rows, contrast, lift; css is the live preview */
+const LOOKS=[
+ {id:'true',name:'True',css:'none',sw:'linear-gradient(135deg,#f0a58f,#3f8fb0)'},
+ {id:'mono',name:'Mono',css:'grayscale(1) contrast(1.15)',m:[.3,.59,.11,.3,.59,.11,.3,.59,.11],c:1.15,l:0,sw:'linear-gradient(135deg,#eee,#222)'},
+ {id:'warm',name:'Warm',css:'sepia(.25) saturate(1.2)',m:[1.06,.04,0,.02,.99,.01,0,.04,.84],c:1.02,l:6,sw:'linear-gradient(135deg,#ffd49a,#c25a3a)'},
+ {id:'fade',name:'Faded',css:'saturate(.7) contrast(.85) brightness(1.08)',m:[.8,.15,.05,.08,.85,.07,.08,.17,.75],c:.84,l:14,sw:'linear-gradient(135deg,#ead9cf,#8fa3a3)'},
+ {id:'pop',name:'Pop',css:'saturate(1.45) contrast(1.12)',m:[1.3,-.23,-.07,-.12,1.2,-.08,-.12,-.25,1.37],c:1.1,l:2,sw:'linear-gradient(135deg,#ff3d6e,#19c3c9)'}];
+const fillAll=(x,w,h,c)=>{x.fillStyle=c;x.fillRect(0,0,w,h)};
+const PAPERS=[
+ {id:'white',name:'White',ink:'#24090f',sw:'#fff',d:(x,w,h)=>fillAll(x,w,h,'#fff')},
+ {id:'black',name:'Black',ink:'#fff',sw:'#17090b',d:(x,w,h)=>fillAll(x,w,h,'#17090b')},
+ {id:'curtain',name:'Curtain',ink:'#fff',sw:'repeating-linear-gradient(90deg,#8d1325 0 5px,#c9293f 5px 10px)',d(x,w,h){for(let i=0;i<w;i+=60){const g=x.createLinearGradient(i,0,i+60,0);g.addColorStop(0,'#8d1325');g.addColorStop(.6,'#c9293f');g.addColorStop(1,'#8d1325');x.fillStyle=g;x.fillRect(i,0,61,h)}}},
+ {id:'dots',name:'Dots',ink:'#24090f',sw:'radial-gradient(circle,#fff 0 25%,#86e3d6 26%) 0 0/12px 12px',d(x,w,h){fillAll(x,w,h,'#86e3d6');x.fillStyle='#fff';for(let r=0,y=0;y<h+50;y+=50,r++)for(let i=r%2*25;i<w+50;i+=50){x.beginPath();x.arc(i,y,9,0,7);x.fill()}}},
+ {id:'party',name:'Confetti',ink:'#24090f',sw:'conic-gradient(#ff5a7a 0 25%,#ffd23f 0 50%,#2fb8ac 0 75%,#5b6ee1 0)',d(x,w,h){fillAll(x,w,h,'#fff');let s=7;const R=()=>(s=s*16807%2147483647)/2147483647,C=['#ff5a7a','#ffd23f','#2fb8ac','#5b6ee1'];for(let i=0;i<w*h/3600;i++){x.save();x.translate(R()*w,R()*h);x.rotate(R()*6);x.fillStyle=C[i%4];x.fillRect(-12,-5,24,10);x.restore()}}}];
+
+/* ---------- saved choices ---------- */
+let set={layout:'strip',look:'true',paper:'white',caption:'',date:true,timer:3,beep:true,bright:0,mirror:false,facing:'user'};
+try{Object.assign(set,JSON.parse(localStorage.getItem('booth')||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem('booth',JSON.stringify(set))}catch(e){}};
+const by=(l,id)=>l.find(o=>o.id===id)||l[0], lay=()=>by(LAYOUTS,set.layout);
+let mode='setup',shots=[],stream=null,noCam=false,run=0,copies=1,downloads=null,saveKind='';
+
+/* ---------- drawing the print ---------- */
+function tint(src,look){
+ const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0);
+ if(!look.m)return c;const im=x.getImageData(0,0,c.width,c.height),d=im.data,m=look.m,k=look.c,o=128-128*k+look.l;
+ for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];d[i]=(m[0]*r+m[1]*g+m[2]*b)*k+o;d[i+1]=(m[3]*r+m[4]*g+m[5]*b)*k+o;d[i+2]=(m[6]*r+m[7]*g+m[8]*b)*k+o}
+ x.putImageData(im,0,0);return c}
+const toned=i=>{const s=shots[i];if(!s)return null;if(s.look!==set.look){s.done=tint(s.raw,by(LOOKS,set.look));s.look=set.look}return s.done};
+const today=()=>new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+function compose(c){
+ const L=lay(),P=by(PAPERS,set.paper);c.width=L.w;c.height=L.h;const x=c.getContext('2d');P.d(x,L.w,L.h);
+ for(const [a,b,w,h,i] of L.slots){const p=toned(i);if(p){x.save();if(set.mirror&&shots[i].flip){x.translate(a+w,b);x.scale(-1,1);x.drawImage(p,0,0,w,h)}else x.drawImage(p,a,b,w,h);x.restore()}else{x.fillStyle='#c9b4b3';x.fillRect(a,b,w,h)}}
+ const cap=set.caption.trim(),dt=set.date?today():'';
+ for(const [cx,cy,mw] of L.cap){if(!cap&&!dt)continue;
+  const big=L.size==='3x3'?64:mw<600?62:104,sm=mw<600||L.size==='3x3'?28:42;
+  x.textAlign='center';x.textBaseline='middle';
+  let f=big;const F=()=>x.font=f+'px "Bagel Fat One",Figtree,sans-serif';F();while(cap&&x.measureText(cap).width>mw-20&&f>20){f-=2;F()}
+  const wc=cap?x.measureText(cap).width:0;x.font=`600 ${sm}px Figtree,sans-serif`;const wd=dt?x.measureText(dt).width:0;
+  if(set.paper==='dots'||set.paper==='party'){const bw=Math.max(wc,wd)+50,bh=(cap?f:0)+(dt?sm:0)+34;x.fillStyle='#fff';x.beginPath();x.rect(cx-bw/2,cy-bh/2,bw,bh);x.fill()}
+  x.fillStyle=P.ink;const off=cap&&dt?1:0;
+  if(dt)x.fillText(dt,cx,cy+off*(f*.5+4));if(cap){F();x.fillText(cap,cx,cy-off*(sm*.5+4))}}
+ return c}
+function testCard(){
+ const c=document.createElement('canvas');c.width=1200;c.height=1800;const x=c.getContext('2d');fillAll(x,1200,1800,'#fff');
+ ['#ff0000','#00ff00','#0000ff','#00ffff','#ff00ff','#ffff00'].forEach((k,i)=>{x.fillStyle=k;x.fillRect(150+i*150,420,150,300)});
+ for(let i=0;i<9;i++){const v=Math.round(i*255/8);x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(150+i*100,760,100,220)}
+ ['#5a3825','#8d5a3b','#c68e6a','#e8b998','#f7dcc7'].forEach((k,i)=>{x.fillStyle=k;x.fillRect(150+i*180,1020,180,220)});
+ x.fillStyle='#000';x.textAlign='center';x.font='64px "Bagel Fat One",sans-serif';x.fillText('Photobooth test card',600,340);
+ x.font='600 34px Figtree,sans-serif';x.fillText('Edge marks are 1 mm apart, with a number every 5 mm.',600,1340);x.fillText('The lowest number you can see is the trim on that side.',600,1390);
+ const mm=300/25.4;x.font='600 26px Figtree,sans-serif';x.textBaseline='middle';
+ for(let i=0;i<=15;i++){const p=i*mm,l=i%5?30:70;x.fillRect(600-l/2,p,l,2);x.fillRect(600-l/2,1798-p,l,2);x.fillRect(p,900-l/2+700,2,l);x.fillRect(1198-p,900-l/2+700,2,l);
+  if(i%5===0){x.fillText(i,660,Math.max(16,p));x.fillText(i,660,Math.min(1784,1800-p));x.fillText(i,Math.max(14,p),1660);x.fillText(i,Math.min(1186,1200-p),1660)}}
+ return c}
+async function jpeg(src,forPrinter){
+ let c=src;const turn=forPrinter&&src.width>src.height;
+ if(forPrinter){c=document.createElement('canvas');c.width=turn?src.height:src.width;c.height=turn?src.width:src.height;const x=c.getContext('2d');
+  if(turn){x.translate(c.width,0);x.rotate(Math.PI/2)}x.drawImage(src,0,0);
+  if(set.bright){const g=1/(1+set.bright/50),T=Array.from({length:256},(_,i)=>Math.round(255*(i/255)**g)),im=x.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){d[i]=T[d[i]];d[i+1]=T[d[i+1]];d[i+2]=T[d[i+2]]}x.putImageData(im,0,0)}}
+ let b;for(const q of forPrinter?[.92,.88,.84,.78,.7,.6]:[.95]){b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b.size<450000)break}
+ return b}
+
+/* ---------- screen ---------- */
+let queued=false;
+function redraw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;if(mode==='review'){compose($('print'));thumbs()}})}
+function thumbs(){const L=lay();$('shots').replaceChildren(...shots.slice(0,L.n).map((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Retake photo '+(i+1));const t=toned(i),c=document.createElement('canvas');c.width=160;c.height=Math.round(160*t.height/t.width);c.getContext('2d').drawImage(t,0,0,160,c.height);b.append(c);b.onclick=()=>shoot([i]);b.disabled=printer.busy;return b}))}
+function thumbSvg(L){return `<svg viewBox="-20 -20 ${L.w+40} ${L.h+40}" aria-hidden="true"><rect width="${L.w}" height="${L.h}" fill="#fff" stroke="#24090f" stroke-width="30"/>${L.slots.map(s=>`<rect x="${s[0]}" y="${s[1]}" width="${s[2]}" height="${s[3]}" fill="#b01c31"/>`).join('')}${L.cut?`<path d="M${L.cut} 0V${L.h}" stroke="#24090f" stroke-width="16" stroke-dasharray="50 40"/>`:''}</svg>`}
+function group(box,list,key,inner,after){$(box).innerHTML=list.map(o=>`<button data-v="${o.id}">${inner(o)}<span>${o.name}</span></button>`).join('');
+ const mark=()=>{for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset.v===String(set[key]))};mark();
+ $(box).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=list.find(q=>String(q.id)===b.dataset.v);set[key]=o.id;keep();mark();after&&after()})}
+group('layouts',LAYOUTS,'layout',thumbSvg,()=>{shots=[];paint()});
+group('looks',LOOKS,'look',o=>`<i class="sw" style="background:${o.sw}"></i>`,()=>{paint();redraw()});
+group('papers',PAPERS,'paper',o=>`<i class="sw" style="background:${o.sw}"></i>`,redraw);
+group('timers',[{id:3,name:'3 seconds'},{id:5,name:'5 seconds'},{id:10,name:'10 seconds'}],'timer',()=>'');
+for(const k of['date','beep','mirror']){$(k).checked=set[k];$(k).onchange=()=>{set[k]=$(k).checked;keep();redraw()}}
+$('caption').value=set.caption;$('caption').oninput=()=>{set.caption=$('caption').value;keep();redraw()};
+$('bright').value=set.bright;const brv=()=>$('brv').textContent=set.bright>0?'+'+set.bright:set.bright;brv();$('bright').oninput=()=>{set.bright=+$('bright').value;brv();keep()};
+
+function paint(){
+ const L=lay(),rev=mode==='review',sh=mode==='shoot',live=!!stream||noCam,s=L.slots[0];
+ $('win').hidden=rev;$('print').hidden=!rev;$('win').style.setProperty('--ar',(s[2]/s[3]).toFixed(4));
+ $('scene').style.display=stream?'none':'';$('video').hidden=!stream;$('video').style.filter=by(LOOKS,set.look).css;$('video').classList.toggle('mir',set.facing==='user');
+ $('shoot').hidden=rev||sh;$('shoot').textContent=live?(L.n>1?`Take ${L.n} photos`:'Take the photo'):'Open the camera';
+ $('flip').hidden=!stream||rev||sh;$('stop').hidden=!sh;$('again').hidden=!rev;
+ $('dots').hidden=!sh||L.n<2;$('dots').innerHTML=Array.from({length:L.n},(_,i)=>`<i class="${shots[i]?'on':''}"></i>`).join('');
+ $('out').hidden=$('retake').hidden=!rev;$('fl').hidden=$('ft').hidden=rev;
+ for(const f of document.querySelectorAll('.rail fieldset'))f.disabled=sh;
+ $('title').textContent=rev?'Your print':'Photobooth';
+ $('doprint').disabled=$('less').disabled=$('more').disabled=$('again').disabled=printer.busy;$('copies').textContent=copies;
+ $('save').hidden=!saveKind}
+function camNote(t){$('camnote').textContent=t||'';$('camnote').hidden=!t}
+function tell(t,bad){$('msg').textContent=t;$('msg').classList.toggle('bad',!!bad)}
+
+/* ---------- camera ---------- */
+let lock=null;
+async function openCam(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+ try{if(!navigator.mediaDevices)throw new DOMException('','NotFoundError');
+  stream=await answer(navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:set.facing,width:{ideal:1920},height:{ideal:1440}}}),30000,'No answer from the camera');log('Camera opened');
+  $('video').srcObject=stream;await $('video').play().catch(()=>{});noCam=false;camNote('');
+  stream.getVideoTracks()[0].addEventListener('ended',()=>{stream=null;paint()});
+  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+ }catch(e){log('Camera: '+e.name+' '+e.message);noCam=true;camNote(e.name==='NotFoundError'?'No camera found. Tap the button to use photos instead.':'The live camera isn’t available here. If you just allowed it, reload the page. Or tap the button to add photos one at a time.')}
+ paint()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stream&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>lock=l,()=>{})});
+let ac=null;
+function beep(f,ms){if(!set.beep)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+function grab(src,sw,sh,flip){
+ const s=lay().slots[0],c=document.createElement('canvas');c.width=s[2];c.height=s[3];const k=Math.max(s[2]/sw,s[3]/sh),w=sw*k,h=sh*k;
+ const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,(s[2]-w)/2,(s[3]-h)/2,w,h);return{raw:c,flip,look:null,done:null}}
+function choose(){return new Promise(r=>{const f=$('file');f.value='';const done=v=>{f.onchange=f.oncancel=null;r(v)};f.oncancel=()=>done(null);
+ f.onchange=()=>{const b=f.files[0];if(!b)return done(null);const im=new Image(),u=URL.createObjectURL(b);im.onload=()=>{done(grab(im,im.naturalWidth,im.naturalHeight,false));URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);done(null)};im.src=u};f.click()})}
+async function shoot(which){
+ if(printer.busy)return;
+ const L=lay();
+ if(noCam&&!stream){ /* one photo per tap, since a file picker needs its own tap */
+  const i=which?which[0]:shots.findIndex(s=>!s)<0?shots.length:shots.findIndex(s=>!s),p=await choose();if(!p)return;shots[i]=p;
+  if(shots.filter(Boolean).length>=L.n){mode='review';camNote('')}else camNote(`Photo ${shots.filter(Boolean).length} of ${L.n} added. Tap again for the next one.`);
+  paint();redraw();return}
+ if(!stream){await openCam();if(!stream)return}
+ const my=++run,list=which||[...Array(L.n).keys()],old=shots.slice();if(!which)shots=[];
+ mode='shoot';paint();
+ for(const i of list){
+  for(let t=set.timer;t>0;t--){$('count').textContent=t;beep(t===1?880:620,90);await sleep(1000);if(my!==run){shots=old;return}}
+  $('count').textContent='';const v=$('video');
+  if(!v.videoWidth){mode='setup';stream=null;camNote('The camera stopped. Open it again.');paint();return}
+  shots[i]=grab(v,v.videoWidth,v.videoHeight,set.facing==='user');beep(1200,160);
+  $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
+  const f=$('frozen'),t=toned(i);f.width=t.width;f.height=t.height;const x=f.getContext('2d');if(set.facing==='user'){x.translate(f.width,0);x.scale(-1,1)}x.drawImage(t,0,0);f.hidden=false;paint();
+  await sleep(1300);f.hidden=true;if(my!==run){shots=old;return}}
+ mode='review';tell('');copies=1;paint();redraw()}
+$('shoot').onclick=async()=>{beep(1,1);if(!stream&&!noCam)await openCam();else shoot()};
+$('flip').onclick=()=>{set.facing=set.facing==='user'?'environment':'user';keep();openCam()};
+$('stop').onclick=()=>{run++;$('count').textContent='';$('frozen').hidden=true;mode='setup';paint()};
+$('again').onclick=()=>{shots=[];mode='setup';$('prog').hidden=true;paint()};
+$('less').onclick=()=>{copies=Math.max(1,copies-1);paint()};$('more').onclick=()=>{copies=Math.min(10,copies+1);paint()};
+
+/* ---------- printing ---------- */
+const hasBt=!!navigator.bluetooth;
+function paintPrinter(t,bad){
+ const on=printer.on;$('led').className=on?'ok':bad?'bad':'';$('chipt').textContent=on?'Connected':'Printer';
+ $('nobt').hidden=hasBt;$('yesbt').hidden=!hasBt;$('test').disabled=!on||printer.busy;$('conn').disabled=$('connall').disabled=printer.busy;$('conn').textContent=on?'Check again':'Connect printer';
+ if(t!==undefined){$('pstat').textContent=t;$('pstat').classList.toggle('bad',!!bad)}else if(!on&&hasBt&&(!$('pstat').textContent||/^(Conn|Looking)/.test($('pstat').textContent)))$('pstat').textContent='Not connected.'}
+function why(e){log(e.name+': '+e.message);
+ if(e.name==='NotFoundError')return 'No printer was chosen. If yours wasn’t listed, try “Show all Bluetooth devices”.';
+ if(e.name==='SecurityError'||e.name==='NotAllowedError')return 'Bluetooth is blocked for this page here.';
+ if(e.name==='NetworkError')return 'Couldn’t connect. Check that the printer is on and the Liene app is closed.';
+ return e.message||'Something went wrong with the connection.'}
+async function link(all){
+ if(all||!printer.dev)await printer.pick(all);
+ if(!printer.on){paintPrinter('Connecting…');await printer.connect()}
+ const s=await printer.status();paintPrinter(s.alert?ALERTS[s.alert]||'Connected. The printer shows alert '+s.alert+'.':s.state===40?'Connected. The printer is busy.':'Connected and ready.')}
+async function tryLink(all){if(!hasBt||printer.busy)return false;printer.busy=true;paintPrinter('Looking for the printer…');try{await link(all);return true}catch(e){const t=why(e);printer.busy=false;paintPrinter(t,true);return false}finally{printer.busy=false;$('test').disabled=!printer.on;$('conn').disabled=$('connall').disabled=false}}
+async function output(canvas,size,n,show){
+ printer.busy=true;paint();paintPrinter();$('fill').style.width='0';$('prog').hidden=false;
+ try{const b=await jpeg(canvas,true);
+  const sure=await printer.send(b,{size,copies:n,say(k,f,t){$('fill').style.width=(f*100).toFixed(1)+'%';show(k==='send'?`Sending ${Math.round(f*100)}%`:k==='alert'?t:k==='print'?'Printing. This takes about a minute per copy.':'Waiting for the printer to start…',k==='alert')}});
+  show(sure?'Done. Your print is ready.':'Sent, but the printer stopped reporting back. Check its tray.')
+ }catch(e){show(why(e)+(e.started?' Check the tray before printing again, so you don’t get two.':''),true)}
+ finally{printer.busy=false;$('prog').hidden=true;paint();paintPrinter();redraw()}}
+$('doprint').onclick=async()=>{if(printer.busy)return;
+ if(!hasBt){paintPrinter();$('dlg').showModal();return}
+ if(!printer.on){tell('Connecting to the printer…');if(!await tryLink(false)){tell($('pstat').textContent,true);return}}
+ output(compose(document.createElement('canvas')),lay().size,copies,tell)};
+$('test').onclick=()=>{if(!printer.busy)output(testCard(),'4x6',1,(t,bad)=>paintPrinter(t,bad))};
+$('conn').onclick=()=>tryLink(false);$('connall').onclick=()=>{printer.dev=null;printer.w=null;tryLink(true)};
+$('chip').onclick=()=>{paintPrinter();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));$('copy').textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('log'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected, now copy it'}setTimeout(()=>$('copy').textContent='Copy log',2500)};
+
+/* ---------- saving ---------- */
+$('save').onclick=async()=>{
+ const b=await jpeg(compose(document.createElement('canvas')),false),d=new Date(),name=`photobooth-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${d.toTimeString().slice(0,8).replace(/:/g,'')}.jpg`;
+ try{if(downloads)await downloads.save({filename:name,data:b});
+  else{const f=new File([b],name,{type:'image/jpeg'});
+   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
+   else{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}}
+ }catch(e){if(e.name!=='AbortError')tell('The picture wasn’t saved. Try again.',true)}};
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{if(d){downloads=d;saveKind='claude';paint()}},()=>{});
+else saveKind='own';
+
+$('framed').hidden=!framed;
+log(hasBt?'Bluetooth is offered by this browser':'This browser offers no Bluetooth');log(navigator.userAgent);log(window.top===window?'Running as its own page':'Running inside a frame');
+paint();paintPrinter();
+if(document.fonts)Promise.all([document.fonts.load('40px "Bagel Fat One"'),document.fonts.load('600 40px Figtree')]).then(redraw,()=>{});
+}
+</script>
+</body>
+</html>
