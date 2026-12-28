@@ -5,3 +5,14 @@ An iPad photobooth that prints to a Liene Amber M110 over Bluetooth, without the
 Open the GitHub Pages address in [Bluefy](https://apps.apple.com/app/id1492822055), since Safari on iPad has no Web Bluetooth. Photos stay on the device.
 
 The printer code follows protocol notes from [open-liene-printer-desktop](https://github.com/bydavy/open-liene-printer-desktop) and [pixcut-s1](https://github.com/eastbaymakersclub/pixcut-s1). It has printed on a real M110 from Bluefy on an iPad. Prints wait in a queue on the page, so a reload clears any that have not been sent.
+
+## Emailing prints
+
+Guests can type an address in the booth and get their print by email. The page can't send mail itself, so a small Google script (`mail/Code.gs`) sends it from your Gmail. Do this once, on a computer:
+
+1. Open https://script.google.com, choose New project, and paste in all of `mail/Code.gs`.
+2. Pick `setUp` in the toolbar, press Run, and allow it. It emails you a hello.
+3. Choose Deploy, New deployment, Web app. Set "Execute as" to Me and "Who has access" to Anyone. Deploy and copy the web app address.
+4. On the iPad, open Setup in the booth, paste the address under "Email prints", and tap Save and check.
+
+Keep that address out of this repository: anyone who has it can make the script send. Remove the deployment when the party is over.

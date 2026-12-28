@@ -26,7 +26,9 @@ h1{margin:0 auto 0 0;font:400 32px/1.1 "Bagel Fat One",Archivo,sans-serif;white-
 .led{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid #fff;margin-right:8px}.led.ok{background:#fff}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 main{grid-area:stage;position:relative;container-type:size;display:grid;place-items:center;overflow:hidden}
-.win{position:relative;width:min(100cqw,100cqh*var(--ar,1.33));aspect-ratio:var(--ar,1.33);overflow:hidden;background:#120c0b}
+.win{position:absolute;inset:0;overflow:hidden}.win.live{background:#120c0b}
+/* only when the print keeps clearly less than the screen shows, the rest is dimmed */
+#crop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3000px rgba(18,12,11,.6)}
 .win video,.win>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mir{transform:scaleX(-1)}
 /* the count hangs from the top edge, next to the lens, so people look the right way */
@@ -40,14 +42,11 @@ main.rev:has(#note:not([hidden])) #print{max-height:calc(100cqh - 84px);margin-b
 .deck{grid-area:deck;display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;padding:18px max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 #mini{height:min(372px,34vh);max-width:36vw;object-fit:contain;display:block;align-self:center}
 .side{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
-.row{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center}
-.row>span{font-weight:600}
 .opts{display:flex;gap:4px}
-.opts button{flex:1 1 0;padding:4px;min-height:52px;display:grid;place-items:center;border:2px solid transparent}
+.opts button{flex:1 1 0;padding:5px 2px 4px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;border:2px solid transparent;font-size:14px;line-height:1.15;white-space:nowrap}
 .opts svg{height:38px;max-width:100%;display:block}
 .opts button[aria-pressed=true]{background:#fff;color:var(--ink)}
-.opts .sw{width:100%;max-width:56px;height:36px;display:block}
-.opts canvas{width:100%;max-width:56px;height:36px;display:block}
+.opts canvas{width:58px;max-width:100%;height:40px;display:block;border-radius:2px;object-fit:cover}
 .go{background:#fff;color:var(--ink);font:400 28px/1.1 "Bagel Fat One",Archivo,sans-serif;min-height:72px;width:100%}
 .go:active{background:var(--ink);color:#fff}
 .quiet{border:2px solid #fff}
@@ -55,6 +54,7 @@ main.rev:has(#note:not([hidden])) #print{max-height:calc(100cqh - 84px);margin-b
 .pr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:stretch}
 .copies{display:flex;align-items:center;font-size:20px;font-weight:700;border:2px solid #fff;border-radius:3px}.copies button{font-size:26px;width:52px;height:100%;padding:0}.copies b{min-width:74px;text-align:center;font-size:17px}
 dialog{border:0;border-radius:4px;padding:26px;width:min(600px,calc(100vw - 32px));max-height:88vh;overflow:auto;color:var(--ink);background:#fff}
+#mdlg{margin-top:9vh}
 dialog::backdrop{background:rgba(18,12,11,.7)}
 dialog :focus-visible{outline-color:var(--red)}
 dialog h2{margin:0;font:400 30px/1.1 "Bagel Fat One",Archivo,sans-serif}
@@ -64,27 +64,27 @@ dialog p{margin:0 0 10px}dialog p:last-child{margin:0}
 dialog small{display:block;font-size:14px;color:#5e5452}
 dialog button{border:2px solid var(--ink)}dialog button.on,dialog button[aria-pressed=true]{background:var(--ink);color:#fff}
 .bad{color:#a81705;font-weight:600}
-.two{display:flex;gap:8px;flex-wrap:wrap}.two button{flex:1 1 140px}
+.two{display:flex;gap:8px;flex-wrap:wrap}.two button{flex:1 1 140px}.job .two{flex-wrap:nowrap}.job .two button{flex:none}
 .lab{font-weight:700;display:block;margin-bottom:6px}
 input[type=text]{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:3px;padding:8px 12px;font-size:18px;background:#fff;-webkit-user-select:text;user-select:text}
 label.ck{display:flex;align-items:center;gap:10px;min-height:44px}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#f1eeed;padding:12px;max-height:200px;overflow:auto;-webkit-user-select:text;user-select:text}
 summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
-.job{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid #cfc8c6;padding:10px 0}
+.job{display:grid;grid-template-columns:52px minmax(120px,1fr) auto;gap:14px;align-items:center;border-top:1px solid #cfc8c6;padding:10px 0}
 .job canvas{max-width:52px;max-height:66px;border:1px solid #cfc8c6}
 .job progress{width:100%;height:8px;accent-color:var(--red)}
 @media(min-aspect-ratio:1/1){
  .app{grid-template:"head head" auto "stage deck" minmax(0,1fr)/minmax(0,1fr) 368px}
  .deck,.rev .deck{grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:14px;padding-top:4px}
  #mini{height:100%;max-width:100%;width:100%}
- .side{gap:6px}.row{grid-template-columns:60px minmax(0,1fr)}.opts{gap:2px}.opts button{min-height:46px;flex:1 1 auto}
+ .side{gap:6px}.opts{gap:3px}.opts svg,.opts canvas{height:32px!important}
  .rev .deck{align-content:end;grid-template:auto/minmax(0,1fr)}
  .pr{grid-template-columns:1fr 1fr}.pr .copies,.pr .go{grid-column:1/-1}.copies{justify-content:space-between;min-height:52px}
 }
 @media(max-width:600px),(max-height:560px){
  body{overflow:auto}.app{height:auto;display:block}main{height:58vh}.deck,.rev .deck{display:block}#mini{margin:0 auto 16px;height:220px}
- .row{grid-template-columns:58px minmax(0,1fr)}.pr{grid-template-columns:1fr 1fr}.pr .copies,.pr .go{grid-column:1/-1}h1{font-size:26px}
+ .pr{grid-template-columns:1fr 1fr}.pr .copies,.pr .go{grid-column:1/-1}h1{font-size:26px}
 }
 @media(prefers-reduced-motion:reduce){#flash.on{animation:none}}
 </style>
@@ -102,8 +102,9 @@ summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
   <div class="win" id="win">
    <video id="video" playsinline muted autoplay hidden></video>
    <canvas id="frozen" hidden></canvas>
+   <div id="crop" hidden></div>
    <div id="count" aria-live="assertive"></div>
-   <button id="flip" hidden>Flip</button>
+   <button id="flip" hidden>Flip camera</button>
    <div id="flash"></div>
   </div>
   <canvas id="print" hidden aria-label="Your print. Tap a photo to retake it."></canvas>
@@ -112,15 +113,15 @@ summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
  <div class="deck">
   <canvas id="mini" aria-label="Preview of the print"></canvas>
   <div class="side">
-   <div class="row" id="rl"><span>Layout</span><div class="opts" id="layouts" role="group" aria-label="Layout"></div></div>
-   <div class="row"><span>Look</span><div class="opts" id="looks" role="group" aria-label="Look"></div></div>
-   <div class="row"><span>Paper</span><div class="opts" id="papers" role="group" aria-label="Paper"></div></div>
+   <div class="row" id="rl"><div class="opts" id="layouts" role="group" aria-label="Layout"></div></div>
+   <div class="row"><div class="opts" id="looks" role="group" aria-label="Look"></div></div>
+   <div class="row"><div class="opts" id="papers" role="group" aria-label="Paper"></div></div>
    <button class="go" id="shoot">Open the camera</button>
    <button class="go" id="stop" hidden>Stop</button>
    <div class="pr" id="pr" hidden>
     <div class="copies"><button id="less" aria-label="Fewer copies">−</button><b id="copies" aria-live="polite">1 copy</b><button id="more" aria-label="More copies">+</button></div>
     <button class="go" id="doprint">Print</button>
-    <button class="quiet" id="save">Save</button>
+    <button class="quiet" id="mail">Email it</button>
     <button class="quiet" id="again">Start over</button>
    </div>
   </div>
@@ -130,10 +131,14 @@ summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
 
 <dialog id="qdlg" aria-labelledby="qh"><div class="top"><h2 id="qh">Prints</h2><button id="qclose">Done</button></div><div id="jobs"></div></dialog>
 
+<dialog id="mdlg" aria-labelledby="mh"><div class="top"><h2 id="mh">Email this print</h2><button id="mclose">Close</button></div>
+ <form id="mform" novalidate><label class="lab" for="to">Where should it go?</label><input type="text" id="to" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="you@example.com"><small style="margin:8px 0 14px">For more than one, put a comma between them. The booth doesn’t keep addresses.</small><p id="mstat" role="status" hidden></p><button class="on" id="msend" style="width:100%;min-height:56px;font-size:18px">Send</button></form></dialog>
+
 <dialog id="dlg" aria-labelledby="dh">
  <div class="top"><h2 id="dh">Setup</h2><button id="close">Done</button></div>
  <section><label class="lab" for="caption">Words on the print</label><input type="text" id="caption" maxlength="28" autocomplete="off"><label class="ck"><input type="checkbox" id="date"> Add today’s date</label></section>
  <section><span class="lab">3×3 stickers</span><label class="ck"><input type="checkbox" id="stickers"> Offer the 3×3 layouts</label><small>Turn this on when 3×3 sticker paper is loaded.</small></section>
+ <section><label class="lab" for="mailurl">Email prints</label><p id="mailstat" role="status"></p><input type="text" id="mailurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"><div class="two" style="margin-top:8px"><button id="mailcheck">Save and check</button></div></section>
  <section><span class="lab">Printer</span>
   <p id="pstat" role="status"></p>
   <div id="nobt" hidden><p>This browser can’t reach Bluetooth, so it can’t print. Safari and Chrome on iPad don’t offer it to web pages. Open this page in <a href="https://apps.apple.com/app/id1492822055">Bluefy</a>, a free browser that does. You can still take and save photos here.</p></div>
@@ -280,7 +285,7 @@ const printer={dev:null,w:null,prof:null,buf:new Uint8Array(0),wait:new Map(),id
 
 
 /* ---------- saved choices ---------- */
-let set={layout:'strip',look:'true',paper:'party',caption:'Tiff’s 30th!',date:true,timer:3,beep:true,bright:0,mirror:false,facing:'user',win:4,stickers:false};
+let set={layout:'strip',look:'true',paper:'party',caption:'Tiff’s 30th!',date:true,timer:3,beep:true,bright:0,mirror:false,facing:'user',win:4,stickers:false,mail:''};
 try{Object.assign(set,JSON.parse(localStorage.getItem('booth2')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('booth2',JSON.stringify(set))}catch(e){}};
 printer.win=set.win;printer.slower=()=>{set.win=printer.win;keep()};
@@ -288,15 +293,15 @@ printer.win=set.win;printer.slower=()=>{set.win=printer.win;keep()};
 /* ---------- layouts, looks and papers (300 dots per inch) ---------- */
 const strip=[];for(let c=0;c<2;c++)for(let i=0;i<4;i++)strip.push([c*600+40,45+i*395,520,375,i]);
 const LAYOUTS=[
- {id:'strip',name:'Two strips',size:'4x6',w:1200,h:1800,n:4,slots:strip,cap:[[300,1705,520],[900,1705,520]],cut:600},
- {id:'grid',name:'Four up',size:'4x6',w:1200,h:1800,n:4,slots:[[50,50,530,735,0],[620,50,530,735,1],[50,825,530,735,2],[620,825,530,735,3]],cap:[[600,1675,1060]]},
+ {id:'strip',name:'Strips',full:'Two photo strips',size:'4x6',w:1200,h:1800,n:4,slots:strip,cap:[[300,1705,520],[900,1705,520]],cut:600},
+ {id:'grid',name:'Four',full:'Four photos',size:'4x6',w:1200,h:1800,n:4,slots:[[50,50,530,735,0],[620,50,530,735,1],[50,825,530,735,2],[620,825,530,735,3]],cap:[[600,1675,1060]]},
  {id:'tall',name:'Portrait',size:'4x6',w:1200,h:1800,n:1,slots:[[60,60,1080,1440,0]],cap:[[600,1645,1060]]},
  {id:'wide',name:'Group',size:'4x6',w:1800,h:1200,n:1,slots:[[60,60,1680,930,0]],cap:[[900,1092,1600]]},
- {id:'sticker',name:'3×3 sticker',size:'3x3',w:900,h:900,n:1,slots:[[45,45,810,690,0]],cap:[[450,815,800]]},
- {id:'mini',name:'3×3 sticker, four up',size:'3x3',w:900,h:900,n:4,slots:[[45,45,395,340,0],[460,45,395,340,1],[45,405,395,340,2],[460,405,395,340,3]],cap:[[450,820,800]]}];
+ {id:'sticker',name:'Sticker',full:'3×3 sticker',size:'3x3',w:900,h:900,n:1,slots:[[45,45,810,690,0]],cap:[[450,815,800]]},
+ {id:'mini',name:'Mini four',full:'3×3 sticker, four photos',size:'3x3',w:900,h:900,n:4,slots:[[45,45,395,340,0],[460,45,395,340,1],[45,405,395,340,2],[460,405,395,340,3]],cap:[[450,820,800]]}];
 /* colour matrix, contrast, lift; css is the live preview */
 const LOOKS=[
- {id:'true',name:'True',css:'none'},
+ {id:'true',name:'Natural',css:'none'},
  {id:'mono',name:'Mono',css:'grayscale(1) contrast(1.15)',m:[.3,.59,.11,.3,.59,.11,.3,.59,.11],c:1.15,l:0},
  {id:'warm',name:'Warm',css:'sepia(.25) saturate(1.2)',m:[1.06,.04,0,.02,.99,.01,0,.04,.84],c:1.02,l:6},
  {id:'fade',name:'Faded',css:'saturate(.7) contrast(.85) brightness(1.08)',m:[.8,.15,.05,.08,.85,.07,.08,.17,.75],c:.84,l:14},
@@ -312,12 +317,14 @@ const PAPERS=[
   for(let i=0;i<Math.max(60,w*h/2600);i++){const px=R()*w,py=R()*h,a=R()*6.3,k=.7+R()*.7,t=i%5,c=C[Math.floor(R()*5)];if(!clear(z,px,py,18))continue;
    x.save();x.translate(px,py);x.rotate(a);x.scale(k,k);piece(x,t,c);
    x.restore()}}},
- {id:'white',name:'White',ink:'#1a1210',d:(x,w,h)=>fillAll(x,w,h,'#fff')},
- {id:'black',name:'Black',ink:'#fff',d:(x,w,h)=>fillAll(x,w,h,'#141010')},
- {id:'yellow',name:'Yellow',ink:'#1a1210',d:(x,w,h)=>fillAll(x,w,h,'#f6b51e')},
- {id:'check',name:'Check',ink:'#1a1210',d(x,w,h,z){fillAll(x,w,h,'#fff');x.fillStyle='#1a1210';for(let r=0;r*30<h;r++)for(let c=r%2;c*30<w;c+=2)if(clear(z,c*30+15,r*30+15,15))x.fillRect(c*30,r*30,30,30)}}];
+ {id:'candy',name:'Candy',ink:'#8c1240',plate:'#fff',d(x,w,h){fillAll(x,w,h,'#fff');x.fillStyle='#f58ab5';for(let i=-h;i<w;i+=84){x.beginPath();x.moveTo(i,h);x.lineTo(i+42,h);x.lineTo(i+42+h,0);x.lineTo(i+h,0);x.fill()}}},
+ {id:'stars',name:'Stars',ink:'#fff',d(x,w,h,z){fillAll(x,w,h,'#1f2f8f');let s=5;const R=()=>(s=s*16807%2147483647)/2147483647,C=['#ffd23f','#fff','#ff8fbd','#ffd23f'];
+  for(let y=0;y<h+58;y+=58)for(let i=0;i<w+58;i+=58){const px=i+R()*34-17,py=y+R()*34-17,q=9+R()*15,a=R()*6.3,c=C[Math.floor(R()*4)];if(!clear(z,px,py,q+4))continue;x.fillStyle=c;x.beginPath();for(let k=0;k<10;k++){const m=k%2?q*.46:q,t=a+k*Math.PI/5;x.lineTo(px+Math.cos(t)*m,py+Math.sin(t)*m)}x.fill()}}},
+ {id:'groovy',name:'Groovy',ink:'#4a1238',plate:'#ffe08a',d(x,w,h){const C=['#ff7a3d','#ffb52e','#ffe08a','#f0508c','#8e3a9d'];for(let y=-60,n=0;y<h+60;y+=34,n++){x.fillStyle=C[n%5];x.beginPath();x.moveTo(-10,h+80);for(let i=-10;i<=w+10;i+=10)x.lineTo(i,y+Math.sin(i/48)*24);x.lineTo(w+10,h+80);x.fill()}}},
+ {id:'check',name:'Checkers',ink:'#1a1210',d(x,w,h,z){fillAll(x,w,h,'#fff');x.fillStyle='#1a1210';for(let r=0;r*30<h;r++)for(let c=r%2;c*30<w;c+=2)if(clear(z,c*30+15,r*30+15,15))x.fillRect(c*30,r*30,30,30)}}];
 const by=(l,id)=>l.find(o=>o.id===id)||l[0], lay=()=>by(LAYOUTS,set.layout);
-let mode='setup',shots=[],stream=null,noCam=false,run=0,copies=1,downloads=null,canSave=false;
+set.paper=by(PAPERS,set.paper).id;set.look=by(LOOKS,set.look).id;
+let mode='setup',shots=[],stream=null,noCam=false,run=0,copies=1,emailing=null;
 
 /* ---------- drawing the print ---------- */
 function tint(src,look){
@@ -332,6 +339,7 @@ function compose(c){
  const words=L.cap.map(([cx,cy,mw])=>{let f=small?72:mw<600?80:128;const sm=small||mw<600?26:40,F=()=>x.font=f+'px "Bagel Fat One",Archivo,sans-serif';F();while(cap&&x.measureText(cap).width>mw-30&&f>24){f-=2;F()}
   const wc=cap?x.measureText(cap).width:0;x.font=`600 ${sm}px Archivo,sans-serif`;const wd=dt?x.measureText(dt).width:0,H=(cap?f*.95:0)+(dt?sm*1.5:0),W=Math.max(wc,wd);return{cx,cy,f,sm,H,W}});
  P.d(x,L.w,L.h,words.filter(q=>q.W).map(q=>[q.cx-q.W/2-14,q.cy-q.H/2-4,q.W+28,q.H+8]).concat(L.cut?[[L.cut-2,0,4,L.h]]:[]));
+ if(P.plate)for(const q of words)if(q.W){x.fillStyle=P.plate;x.beginPath();const a=q.cx-q.W/2-24,b=q.cy-q.H/2-8,w=q.W+48,h=q.H+14,k=Math.min(28,h/2);x.moveTo(a+k,b);x.arcTo(a+w,b,a+w,b+h,k);x.arcTo(a+w,b+h,a,b+h,k);x.arcTo(a,b+h,a,b,k);x.arcTo(a,b,a+w,b,k);x.fill()}
  if(L.cut){x.save();x.strokeStyle=P.ink;x.globalAlpha=.8;x.lineWidth=4;x.setLineDash([24,18]);x.beginPath();x.moveTo(L.cut,8);x.lineTo(L.cut,L.h);x.stroke();x.restore()}
  x.textAlign='center';x.textBaseline='middle';
  for(const [a,b,w,h,i] of L.slots){const p=toned(i);
@@ -364,15 +372,22 @@ async function jpeg(src,forPrinter){
 let queued=false;
 function redraw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;compose($(mode==='review'?'print':'mini'))})}
 function layoutSvg(L){return `<svg viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 0H${L.w}V${L.h}H0z${L.slots.map(s=>`M${s[0]+18} ${s[1]+18}h${s[2]-36}v${s[3]-36}h${36-s[2]}z`).join('')}"/></svg>`}
-function group(box,list,key,inner,after){$(box).innerHTML=list.map(o=>`<button data-v="${o.id}" aria-label="${o.name}">${inner(o)}</button>`).join('');
+function group(box,list,key,inner,after){$(box).innerHTML=list.map(o=>`<button data-v="${o.id}" ${o.full?`aria-label="${o.full}"`:''}>${inner(o)}</button>`).join('');
  const mark=()=>{for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset.v===String(set[key]))};mark();
  $(box).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=list.find(q=>String(q.id)===b.dataset.v);set[key]=o.id;keep();mark();after&&after()})}
-group('layouts',LAYOUTS,'layout',layoutSvg,()=>{shots=[];paint();redraw()});
+group('layouts',LAYOUTS,'layout',o=>layoutSvg(o)+o.name,()=>{shots=[];paint();redraw()});
 function sizes(){[...$('layouts').children].forEach((b,i)=>b.hidden=LAYOUTS[i].size==='3x3'&&!set.stickers);if(lay().size==='3x3'&&!set.stickers)$('layouts').children[0].click()}
 sizes();$('stickers').checked=set.stickers;$('stickers').onchange=()=>{set.stickers=$('stickers').checked;keep();if(mode==='review'&&!set.stickers&&lay().size==='3x3')mode='setup';sizes()};
-group('looks',LOOKS,'look',o=>o.name,()=>{paint();redraw()});
-group('papers',PAPERS,'paper',()=>'<canvas width="168" height="108"></canvas>',redraw);
-PAPERS.forEach((p,i)=>{const x=$('papers').children[i].firstChild.getContext('2d');x.scale(.45,.45);p.d(x,374,240,[])});
+group('looks',LOOKS,'look',o=>`<canvas width="116" height="80" style="filter:${o.css}"></canvas>${o.name}`,()=>{paint();redraw()});
+group('papers',PAPERS,'paper',o=>`<canvas width="174" height="120"></canvas>${o.name}`,redraw);
+PAPERS.forEach((p,i)=>{const x=$('papers').children[i].firstChild.getContext('2d');x.scale(.45,.45);p.d(x,387,267,[])});
+/* each look shows itself on what the camera sees, or on the first photo once they are taken */
+function lookThumbs(){
+ if(document.hidden||mode==='shoot')return;const v=$('video'),src=mode==='review'&&shots[0]?shots[0].raw:stream&&v.videoWidth?v:null;
+ const w=src&&(src.videoWidth||src.width),h=src&&(src.videoHeight||src.height);
+ for(const b of $('looks').children){const c=b.firstChild,x=c.getContext('2d');if(!src){PARTY.forEach((k,i)=>{x.fillStyle=k;x.fillRect(i*23.2,0,24,80)});continue}
+  const k=Math.max(116/w,80/h);x.save();if(src===v&&set.facing==='user'){x.translate(116,0);x.scale(-1,1)}x.drawImage(src,(116-w*k)/2,(80-h*k)/2,w*k,h*k);x.restore()}}
+setInterval(lookThumbs,400);lookThumbs();
 group('timers',[{id:3,name:'3 seconds'},{id:5,name:'5 seconds'},{id:10,name:'10 seconds'}],'timer',o=>o.name);
 for(const k of['date','beep','mirror']){$(k).checked=set[k];$(k).onchange=()=>{set[k]=$(k).checked;keep();redraw()}}
 const title=()=>$('title').textContent=set.caption.trim()||'Photobooth';title();
@@ -381,6 +396,10 @@ $('bright').value=set.bright;const brv=()=>$('brv').textContent=set.bright>0?'+'
 
 /* The background is the same confetti, cut large. Around the camera and the print it is in full
    colour; behind the controls it is only a darker red, so white text stays easy to read. */
+function cropShade(){
+ const v=$('video'),q=$('stage').getBoundingClientRect(),s=lay().slots[0],ar=s[2]/s[3],vw=v.videoWidth,vh=v.videoHeight;if(!stream||!vw){$('crop').hidden=true;return}
+ const k=Math.max(q.width/vw,q.height/vh),w=Math.min(vw,vh*ar),h=w/ar;$('crop').style.width=w*k+'px';$('crop').style.height=h*k+'px';$('crop').hidden=w*k>q.width*.9&&h*k>q.height*.9}
+for(const e of['loadedmetadata','resize'])$('video').addEventListener(e,cropShade);
 let bgKey='';
 function backdrop(){
  const c=$('bg'),W=innerWidth,H=innerHeight,q=$('stage').getBoundingClientRect(),key=[W,H,q.left,q.top,q.width,q.height,mode==='review'].map(Math.round).join();if(key===bgKey)return;bgKey=key;
@@ -388,16 +407,16 @@ function backdrop(){
  const lay=(cell,size,colours,seed)=>{let s=seed;const R=()=>(s=s*16807%2147483647)/2147483647;let n=0;for(let y=-cell/2;y<H+cell;y+=cell)for(let i=-cell/2;i<W+cell;i+=cell,n++){x.save();x.translate(i+R()*cell*.8,y+R()*cell*.8);x.rotate(R()*6.3);const k=size*(.75+R()*.5);x.scale(k,k);piece(x,[0,4,3,1,4][Math.floor(R()*5)],colours[Math.floor(R()*colours.length)]);x.restore()}};
  lay(118,3.6,['#ae2311'],23);
  x.save();x.beginPath();x.rect(q.left,q.top,q.width,q.height);x.clip();fillAll(x,W,H,'#8f1a0b');lay(90,2.1,['#f6b51e','#fff','#2f6fd6','#f08bb4','#23a48c'],41);x.restore()}
-new ResizeObserver(()=>backdrop()).observe($('stage'));addEventListener('resize',backdrop);
+new ResizeObserver(()=>{backdrop();cropShade()}).observe($('stage'));addEventListener('resize',backdrop);
 function paint(){
- const L=lay(),rev=mode==='review',sh=mode==='shoot',s=L.slots[0];
+ const L=lay(),rev=mode==='review',sh=mode==='shoot';
  $('app').classList.toggle('rev',rev);$('stage').classList.toggle('rev',rev);
- $('win').hidden=rev;$('print').hidden=!rev;$('mini').hidden=rev;$('win').style.setProperty('--ar',(s[2]/s[3]).toFixed(4));
+ $('win').hidden=rev;$('print').hidden=!rev;$('mini').hidden=rev;$('win').classList.toggle('live',!!stream);cropShade();
  $('video').hidden=!stream;$('video').style.filter=by(LOOKS,set.look).css;$('video').classList.toggle('mir',set.facing==='user');
  $('shoot').hidden=rev||sh;$('shoot').textContent=stream||noCam?(L.n>1?`Take ${L.n} photos`:'Take the photo'):'Open the camera';
  $('flip').hidden=!stream||sh;$('stop').hidden=!sh;$('pr').hidden=!rev;$('rl').hidden=rev;
  for(const b of document.querySelectorAll('.opts button'))b.disabled=sh;$('setup').disabled=sh;
- $('copies').textContent=copies+(copies>1?' copies':' copy');$('save').hidden=!canSave;backdrop()}
+ $('copies').textContent=copies+(copies>1?' copies':' copy');$('mail').hidden=!set.mail;backdrop()}
 let noteT;
 function note(t,ms){clearTimeout(noteT);$('note').textContent=t||'';$('note').hidden=!t;if(t&&ms)noteT=setTimeout(()=>{$('note').hidden=true},ms)}
 
@@ -435,7 +454,7 @@ async function shoot(which){
   if(!v.videoWidth||!stream){stream=null;undo();note('The camera stopped. Open it again.');return}
   shots[i]=grab(v,v.videoWidth,v.videoHeight,set.facing==='user');beep(1200,160);
   $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
-  const f=$('frozen'),t=toned(i);f.width=t.width;f.height=t.height;const x=f.getContext('2d');if(set.facing==='user'){x.translate(f.width,0);x.scale(-1,1)}x.drawImage(t,0,0);f.hidden=false;redraw();
+  const f=$('frozen');f.width=v.videoWidth;f.height=v.videoHeight;f.getContext('2d').drawImage(v,0,0);f.className=v.className;f.style.filter=v.style.filter;f.hidden=false;redraw();
   await sleep(1000);f.hidden=true;if(my!==run)return undo()}
  mode='review';if(!which)copies=1;note('Tap a photo to retake it.');paint();redraw()}
 function fresh(){shots=[];copies=1;mode='setup';paint();redraw()}
@@ -469,8 +488,8 @@ $('conn').onclick=()=>tryLink(false);$('connall').onclick=()=>{printer.dev=null;
 /* ---------- print queue ---------- */
 let jobs=[],nextJob=1,pumping=false;
 const pending=()=>jobs.filter(j=>j.state!=='done');
-function add(canvas,size,n,blob){const t=document.createElement('canvas'),k=132/Math.max(canvas.width,canvas.height);t.width=canvas.width*k;t.height=canvas.height*k;t.getContext('2d').drawImage(canvas,0,0,t.width,t.height);
- jobs.push({id:nextJob++,blob,size,copies:n,thumb:t,state:'waiting',pct:0,text:''});const done=jobs.filter(j=>j.state==='done');if(done.length>20)jobs.splice(jobs.indexOf(done[0]),1);paintJobs();pump()}
+function add(canvas,size,n,blob,pic){const t=document.createElement('canvas'),k=132/Math.max(canvas.width,canvas.height);t.width=canvas.width*k;t.height=canvas.height*k;t.getContext('2d').drawImage(canvas,0,0,t.width,t.height);
+ jobs.push({id:nextJob++,blob,pic,size,copies:n,thumb:t,state:'waiting',pct:0,text:''});const done=jobs.filter(j=>j.state==='done');if(done.length>20)jobs.splice(jobs.indexOf(done[0]),1);paintJobs();pump()}
 async function pump(){
  if(pumping||printer.busy||jobs.some(j=>j.state==='failed'))return;pumping=true;printer.busy=true;paintPrinter();let j;
  while(j=jobs.find(q=>q.state==='waiting')){
@@ -493,6 +512,7 @@ function paintJobs(){
   const act=(t,f)=>{const q=document.createElement('button');q.textContent=t;q.onclick=f;b.append(q)};b.className='two';
   if(j.state==='failed')act('Try again',async()=>{if(!printer.on&&!await tryLink(false)){j.text=$('pstat').textContent;paintJobs();return}j.state='waiting';j.text='';paintJobs();pump()});
   if(j.state==='failed'||j.state==='waiting'||j.state==='held')act('Remove',()=>{jobs=jobs.filter(q=>q!==j);paintJobs();pump()});
+  if(j.pic&&set.mail)act('Email it',()=>openMail(j.pic));
   if(j.state==='done')act('Print again',()=>{jobs.push({...j,id:nextJob++,copies:1,state:'waiting',pct:0,text:''});paintJobs();pump()});
   d.append(clone(j.thumb),m,b);return d}))}
 let making=false;
@@ -500,25 +520,38 @@ $('doprint').onclick=async()=>{
  if(making)return;making=true;
  try{if(!hasBt){paintPrinter();$('dlg').showModal();return}
   if(!printer.on&&!printer.busy&&!jobs.some(j=>j.state==='failed')){note('Connecting to the printer');if(!await tryLink(false)){note($('pstat').textContent);return}}
-  const c=compose(document.createElement('canvas')),n=copies,size=lay().size,b=await jpeg(c,true);
-  add(c,size,n,b);fresh();
-  const ahead=pending().length-1;note(ahead?`Your print is in line, with ${ahead} ahead of it. Next people, step in.`:'Your print is on its way. Next people, step in.',7000)
+  const c=compose(document.createElement('canvas')),n=copies,size=lay().size,[b,pic]=await Promise.all([jpeg(c,true),jpeg(c,false)]);
+  add(c,size,n,b,pic);fresh();
+  const ahead=pending().length-1;note(ahead?`Your print is in line, with ${ahead} ahead of it. Next people, step in.`:'Your print is on its way. Next people, step in.'+(set.mail?' To email it, tap Prints at the top.':''),7000)
  }finally{making=false}};
-$('test').onclick=async()=>{const c=testCard();add(c,'4x6',1,await jpeg(c,true));paintPrinter('Test card added to the prints.')};
+$('test').onclick=async()=>{const c=testCard();add(c,'4x6',1,await jpeg(c,true),null);paintPrinter('Test card added to the prints.')};
 $('tray').onclick=()=>{$('qdlg').showModal();paintJobs()};$('qclose').onclick=()=>$('qdlg').close();
 $('setup').onclick=()=>{paintPrinter();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));$('copy').textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('log'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected, now copy it'}setTimeout(()=>$('copy').textContent='Copy log',2500)};
 
-/* ---------- saving ---------- */
-$('save').onclick=async()=>{
- const b=await jpeg(compose(document.createElement('canvas')),false),d=new Date(),name=`photobooth-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${d.toTimeString().slice(0,8).replace(/:/g,'')}.jpg`;
- try{if(downloads)await downloads.save({filename:name,data:b});
-  else{const f=new File([b],name,{type:'image/jpeg'});
-   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
-   else{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}}
- }catch(e){if(e.name!=='AbortError')note('The picture wasn’t saved. Try again.',5000)}};
-if(window.claude&&claude.use)claude.use('downloads').then(d=>{if(d){downloads=d;canSave=true;paint()}},()=>{});
-else canSave=true;
+/* ---------- email: goes to the host's own Google script (mail/Code.gs), whose address is kept only on this iPad ---------- */
+async function post(url,data){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+ try{const r=await fetch(url,{signal:c.signal,...(data?{method:'POST',body:JSON.stringify(data)}:{})}),q=await r.text();try{return JSON.parse(q)}catch(e){throw new Error('That address didn’t answer like the mail script. Check that “Who has access” is set to Anyone.')}}
+ catch(e){log('Email: '+e.name+' '+e.message);if(e.name==='AbortError')throw new Error('No answer yet. It may still have been sent, so check before trying again.');if(e.name==='TypeError')throw new Error('Couldn’t reach the mail script. Check the Wi-Fi and try again.');throw e}
+ finally{clearTimeout(t)}}
+const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
+function mailSay(t,bad){$('mstat').textContent=t;$('mstat').className=bad?'bad':'';$('mstat').hidden=!t}
+function openMail(pic){emailing=pic;$('to').value='';mailSay('');$('msend').disabled=false;$('msend').textContent='Send';$('mdlg').showModal();$('to').focus()}
+$('mail').onclick=async()=>openMail(await jpeg(compose(document.createElement('canvas')),false));
+$('mclose').onclick=()=>$('mdlg').close();
+$('mform').onsubmit=async e=>{e.preventDefault();if($('msend').disabled)return;
+ const to=$('to').value.split(/[\s,;]+/).filter(Boolean),wrong=to.find(a=>!/^[^@\s<>"]+@[^@\s<>"]+\.[a-z]{2,}$/i.test(a));
+ if(!to.length)return mailSay('Type an email address.',true);if(wrong)return mailSay(`“${wrong}” doesn’t look like an email address.`,true);if(to.length>6)return mailSay('Six addresses at most.',true);
+ const pic=emailing;$('msend').disabled=true;$('msend').textContent='Sending';mailSay('');
+ try{const r=await post(set.mail,{to,words:set.caption.trim(),photo:await b64(pic)});if(!r.ok)throw new Error(r.error||'The mail script couldn’t send it.');
+  if(emailing===pic&&$('mdlg').open){mailSay('Sent.');$('msend').textContent='Sent';setTimeout(()=>{if(emailing===pic)$('mdlg').close()},1400)}}
+ catch(x){if(emailing===pic&&$('mdlg').open){mailSay(x.message,true);$('msend').disabled=false;$('msend').textContent='Try again'}else note('An email didn’t go through. '+x.message,8000)}};
+$('mailurl').value=set.mail;
+async function checkMail(){const u=$('mailurl').value.trim(),say=(t,bad)=>{$('mailstat').textContent=t;$('mailstat').className=bad?'bad':''};
+ if(!u){set.mail='';keep();paint();return say('Off. Paste the address of your mail script to turn it on.')}
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u))return say('That isn’t a script address. It starts with https://script.google.com/macros/s/ and ends with /exec.',true);
+ say('Checking');try{const r=await post(u);if(!r.ok)throw new Error(r.error||'The script answered with an error.');set.mail=u;keep();paint();say(`On. ${r.left} emails left today.`)}catch(e){say(e.message,true)}}
+$('mailcheck').onclick=checkMail;$('mailstat').textContent=set.mail?'On.':'Off. Paste the address of your mail script to turn it on.';
 
 log(hasBt?'Bluetooth is offered by this browser':'This browser offers no Bluetooth');log(navigator.userAgent);log(framed?'Running inside a frame':'Running as its own page');
 paint();paintPrinter();redraw();
