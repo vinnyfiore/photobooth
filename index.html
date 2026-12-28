@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A tablet photobooth in flat red and white. The live camera fills the screen and the print fills in beside it as each photo is taken. Pick a strip, grid or sticker, a look and a paper, then print to a Liene Amber M110 over Bluetooth. Prints wait in a queue so the next people can start. Also known as a photo booth, selfie station or party camera.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Yesteryear&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Bagel+Fat+One&display=swap">
 <style>
 :root{color-scheme:light;--red:#c22a17;--dark:#8f1a0b;--ink:#1a1210;--paper:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -19,7 +19,7 @@ button:disabled{opacity:.5;cursor:default}
 [hidden]{display:none!important}
 .app{height:100vh;height:100dvh;display:grid;grid-template:"head" auto "stage" minmax(0,1fr) "deck" auto/minmax(0,1fr)}
 header{grid-area:head;display:flex;align-items:center;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(20px,env(safe-area-inset-left))}
-h1{margin:0 auto 0 0;font:400 32px/1.1 Yesteryear,cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+h1{margin:0 auto 0 0;font:400 32px/1.1 "Bagel Fat One",Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
 #tray{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);padding:5px 12px 5px 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #tray canvas{height:38px;display:block;border:1px solid #bbb}
 #tray.bad{background:var(--ink);color:#fff}
@@ -29,7 +29,7 @@ main{grid-area:stage;position:relative;background:#120c0b;container-type:size;di
 .win video,.win>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mir{transform:scaleX(-1)}
 /* the count hangs from the top edge, next to the lens, so people look the right way */
-#count{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--red);min-width:132px;text-align:center;padding:6px 22px 10px;font-size:112px;line-height:1;font-weight:800;font-stretch:112%;font-variant-numeric:tabular-nums}
+#count{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--red);min-width:132px;text-align:center;padding:6px 22px 10px;font:400 118px/1 "Bagel Fat One",Archivo,sans-serif}
 #count:empty{display:none}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.on{animation:fl .45s ease-out}@keyframes fl{0%{opacity:1}100%{opacity:0}}
 #note{position:absolute;left:0;right:0;bottom:0;background:#fff;color:var(--ink);padding:14px 20px;font-weight:600;font-size:18px}
@@ -48,7 +48,7 @@ main.rev:has(#note:not([hidden])) #print{max-height:calc(100cqh - 84px);margin-b
 .opts button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .opts .sw{width:100%;max-width:56px;height:36px;display:block}
 .opts canvas{width:100%;max-width:56px;height:36px;display:block}
-.go{background:#fff;color:var(--ink);font-size:24px;font-weight:750;font-stretch:108%;min-height:72px;width:100%}
+.go{background:#fff;color:var(--ink);font:400 28px/1.1 "Bagel Fat One",Archivo,sans-serif;min-height:72px;width:100%}
 .go:active{background:var(--ink);color:#fff}
 .quiet{border:2px solid #fff}
 .rev .deck{grid-template-columns:minmax(0,1fr)}
@@ -57,7 +57,7 @@ main.rev:has(#note:not([hidden])) #print{max-height:calc(100cqh - 84px);margin-b
 dialog{border:0;border-radius:4px;padding:26px;width:min(600px,calc(100vw - 32px));max-height:88vh;overflow:auto;color:var(--ink);background:#fff}
 dialog::backdrop{background:rgba(18,12,11,.7)}
 dialog :focus-visible{outline-color:var(--red)}
-dialog h2{margin:0;font-size:26px;font-weight:750;font-stretch:108%}
+dialog h2{margin:0;font:400 30px/1.1 "Bagel Fat One",Archivo,sans-serif}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 dialog section{border-top:1px solid #cfc8c6;padding:16px 0}
 dialog p{margin:0 0 10px}dialog p:last-child{margin:0}
@@ -75,10 +75,10 @@ summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
 .job canvas{max-width:52px;max-height:66px;border:1px solid #cfc8c6}
 .job progress{width:100%;height:8px;accent-color:var(--red)}
 @media(min-aspect-ratio:1/1){
- .app{grid-template:"head head" auto "stage deck" minmax(0,1fr)/minmax(0,1fr) 340px}
+ .app{grid-template:"head head" auto "stage deck" minmax(0,1fr)/minmax(0,1fr) 368px}
  .deck,.rev .deck{grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:14px;padding-top:4px}
  #mini{height:100%;max-width:100%;width:100%}
- .side{gap:6px}.row{grid-template-columns:62px minmax(0,1fr)}.opts button{min-height:46px}
+ .side{gap:6px}.row{grid-template-columns:60px minmax(0,1fr)}.opts{gap:2px}.opts button{min-height:46px;flex:1 1 auto}
  .rev .deck{align-content:end;grid-template:auto/minmax(0,1fr)}
  .pr{grid-template-columns:1fr 1fr}.pr .copies,.pr .go{grid-column:1/-1}.copies{justify-content:space-between;min-height:52px}
 }
@@ -94,7 +94,8 @@ summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
  <header>
   <h1 id="title">Photobooth</h1>
   <button id="tray" hidden></button>
-  <button id="setup"><i class="led" id="led"></i><span id="setupt">Setup</span></button>
+  <button id="link"><i class="led" id="led"></i><span id="linkt">Connect printer</span></button>
+  <button id="setup" class="quiet">Setup</button>
  </header>
  <main id="stage">
   <div class="win" id="win">
@@ -131,6 +132,7 @@ summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
 <dialog id="dlg" aria-labelledby="dh">
  <div class="top"><h2 id="dh">Setup</h2><button id="close">Done</button></div>
  <section><label class="lab" for="caption">Words on the print</label><input type="text" id="caption" maxlength="28" autocomplete="off"><label class="ck"><input type="checkbox" id="date"> Add today’s date</label></section>
+ <section><span class="lab">3×3 stickers</span><label class="ck"><input type="checkbox" id="stickers"> Offer the 3×3 layouts</label><small>Turn this on when 3×3 sticker paper is loaded.</small></section>
  <section><span class="lab">Printer</span>
   <p id="pstat" role="status"></p>
   <div id="nobt" hidden><p>This browser can’t reach Bluetooth, so it can’t print. Safari and Chrome on iPad don’t offer it to web pages. Open this page in <a href="https://apps.apple.com/app/id1492822055">Bluefy</a>, a free browser that does. You can still take and save photos here.</p></div>
@@ -277,7 +279,7 @@ const printer={dev:null,w:null,prof:null,buf:new Uint8Array(0),wait:new Map(),id
 
 
 /* ---------- saved choices ---------- */
-let set={layout:'strip',look:'true',paper:'party',caption:'Tiff’s 30th!',date:true,timer:3,beep:true,bright:0,mirror:false,facing:'user',win:4};
+let set={layout:'strip',look:'true',paper:'party',caption:'Tiff’s 30th!',date:true,timer:3,beep:true,bright:0,mirror:false,facing:'user',win:4,stickers:false};
 try{Object.assign(set,JSON.parse(localStorage.getItem('booth2')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('booth2',JSON.stringify(set))}catch(e){}};
 printer.win=set.win;printer.slower=()=>{set.win=printer.win;keep()};
@@ -324,16 +326,16 @@ const toned=i=>{const s=shots[i];if(!s)return null;if(s.look!==set.look){s.done=
 const today=()=>new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
 function compose(c){
  const L=lay(),P=by(PAPERS,set.paper);c.width=L.w;c.height=L.h;const x=c.getContext('2d'),small=L.size==='3x3',cap=set.caption.trim(),dt=set.date?today():'';
- const words=L.cap.map(([cx,cy,mw])=>{let f=small?84:mw<600?92:150;const sm=small||mw<600?26:40,F=()=>x.font=f+'px Yesteryear,cursive';F();while(cap&&x.measureText(cap).width>mw-30&&f>24){f-=2;F()}
+ const words=L.cap.map(([cx,cy,mw])=>{let f=small?72:mw<600?80:128;const sm=small||mw<600?26:40,F=()=>x.font=f+'px "Bagel Fat One",Archivo,sans-serif';F();while(cap&&x.measureText(cap).width>mw-30&&f>24){f-=2;F()}
   const wc=cap?x.measureText(cap).width:0;x.font=`600 ${sm}px Archivo,sans-serif`;const wd=dt?x.measureText(dt).width:0,H=(cap?f*.95:0)+(dt?sm*1.5:0),W=Math.max(wc,wd);return{cx,cy,f,sm,H,W}});
  P.d(x,L.w,L.h,words.filter(q=>q.W).map(q=>[q.cx-q.W/2-14,q.cy-q.H/2-4,q.W+28,q.H+8]).concat(L.cut?[[L.cut-2,0,4,L.h]]:[]));
  if(L.cut){x.save();x.strokeStyle=P.ink;x.globalAlpha=.8;x.lineWidth=4;x.setLineDash([24,18]);x.beginPath();x.moveTo(L.cut,8);x.lineTo(L.cut,L.h);x.stroke();x.restore()}
  x.textAlign='center';x.textBaseline='middle';
  for(const [a,b,w,h,i] of L.slots){const p=toned(i);
   if(p){x.save();if(set.mirror&&shots[i].flip){x.translate(a+w,b);x.scale(-1,1);x.drawImage(p,0,0,w,h)}else x.drawImage(p,a,b,w,h);x.restore()}
-  else{x.fillStyle='#d9d3d1';x.fillRect(a,b,w,h);x.fillStyle='#857a77';x.font=`700 ${Math.min(w,h)*.42}px Archivo,sans-serif`;x.fillText(i+1,a+w/2,b+h/2)}}
+  else{x.fillStyle='#d9d3d1';x.fillRect(a,b,w,h);x.fillStyle='#857a77';x.font=`400 ${Math.min(w,h)*.46}px "Bagel Fat One",Archivo,sans-serif`;x.fillText(i+1,a+w/2,b+h/2)}}
  x.fillStyle=P.ink;
- for(const q of words){const top=q.cy-q.H/2;if(cap){x.font=q.f+'px Yesteryear,cursive';x.fillText(cap,q.cx,top+q.f*.5)}if(dt){x.font=`600 ${q.sm}px Archivo,sans-serif`;x.fillText(dt,q.cx,top+q.H-q.sm*.55)}}
+ for(const q of words){const top=q.cy-q.H/2;if(cap){x.font=q.f+'px "Bagel Fat One",Archivo,sans-serif';x.fillText(cap,q.cx,top+q.f*.5)}if(dt){x.font=`600 ${q.sm}px Archivo,sans-serif`;x.fillText(dt,q.cx,top+q.H-q.sm*.55)}}
  return c}
 function testCard(){
  const c=document.createElement('canvas');c.width=1200;c.height=1800;const x=c.getContext('2d');fillAll(x,1200,1800,'#fff');
@@ -363,6 +365,8 @@ function group(box,list,key,inner,after){$(box).innerHTML=list.map(o=>`<button d
  const mark=()=>{for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset.v===String(set[key]))};mark();
  $(box).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=list.find(q=>String(q.id)===b.dataset.v);set[key]=o.id;keep();mark();after&&after()})}
 group('layouts',LAYOUTS,'layout',layoutSvg,()=>{shots=[];paint();redraw()});
+function sizes(){[...$('layouts').children].forEach((b,i)=>b.hidden=LAYOUTS[i].size==='3x3'&&!set.stickers);if(lay().size==='3x3'&&!set.stickers)$('layouts').children[0].click()}
+sizes();$('stickers').checked=set.stickers;$('stickers').onchange=()=>{set.stickers=$('stickers').checked;keep();if(mode==='review'&&!set.stickers&&lay().size==='3x3')mode='setup';sizes()};
 group('looks',LOOKS,'look',o=>o.name,()=>{paint();redraw()});
 group('papers',PAPERS,'paper',()=>'<canvas width="168" height="108"></canvas>',redraw);
 PAPERS.forEach((p,i)=>{const x=$('papers').children[i].firstChild.getContext('2d');x.scale(.45,.45);p.d(x,374,240,[])});
@@ -432,7 +436,7 @@ $('print').onclick=e=>{const b=$('print').getBoundingClientRect(),L=lay(),px=(e.
 /* ---------- printer connection ---------- */
 const hasBt=!!navigator.bluetooth;
 function paintPrinter(t,bad){
- const on=printer.on;$('led').className=on?'led ok':'led';$('setupt').textContent=on||!hasBt?'Setup':'Connect printer';$('led').hidden=!hasBt;
+ const on=printer.on;$('led').className=on?'led ok':'led';$('linkt').textContent=on?'Printer ready':printer.busy?'Connecting':'Connect printer';$('link').hidden=!hasBt;$('link').disabled=!on&&printer.busy;
  $('nobt').hidden=hasBt;$('yesbt').hidden=!hasBt;$('framed').hidden=!framed;$('test').disabled=!on;$('conn').disabled=$('connall').disabled=printer.busy;$('conn').textContent=on?'Check again':'Connect printer';
  if(t!==undefined){$('pstat').textContent=t;$('pstat').className=bad?'bad':''}else if(hasBt&&!$('pstat').textContent)$('pstat').textContent='Not connected.';
  $('pstat').hidden=!$('pstat').textContent}
@@ -446,6 +450,7 @@ async function tryLink(all){if(!hasBt||printer.busy)return false;printer.busy=tr
   const s=await printer.status();t=s.alert?ALERTS[s.alert]||'Connected. The printer shows alert '+s.alert+'.':s.state===40?'Connected. The printer is busy.':'Connected and ready.';ok=true}
  catch(e){t=why(e)}
  printer.busy=false;paintPrinter(t,!ok);if(ok)pump();return ok}
+$('link').onclick=async()=>{if(printer.on){paintPrinter();$('dlg').showModal();return}await tryLink(false);note($('pstat').textContent,6000)};
 $('conn').onclick=()=>tryLink(false);$('connall').onclick=()=>{printer.dev=null;printer.w=null;tryLink(true)};
 
 /* ---------- print queue ---------- */
@@ -505,7 +510,7 @@ else canSave=true;
 log(hasBt?'Bluetooth is offered by this browser':'This browser offers no Bluetooth');log(navigator.userAgent);log(framed?'Running inside a frame':'Running as its own page');
 paint();paintPrinter();redraw();
 if(!framed)openCam();
-if(document.fonts)Promise.all([document.fonts.load('40px Yesteryear'),document.fonts.load('600 40px Archivo')]).then(redraw,()=>{});
+if(document.fonts)Promise.all([document.fonts.load('40px "Bagel Fat One"'),document.fonts.load('600 40px Archivo')]).then(redraw,()=>{});
 }
 </script>
 </body>
