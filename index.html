@@ -55,6 +55,11 @@ main.rev:has(#note:not([hidden])) #print{max-height:calc(100cqh - 84px);margin-b
 .copies{display:flex;align-items:center;font-size:20px;font-weight:700;border:2px solid #fff;border-radius:3px}.copies button{font-size:26px;width:52px;height:100%;padding:0}.copies b{min-width:74px;text-align:center;font-size:17px}
 dialog{border:0;border-radius:4px;padding:26px;width:min(600px,calc(100vw - 32px));max-height:88vh;overflow:auto;color:var(--ink);background:#fff}
 #mdlg{margin-top:9vh}
+#adlg{width:min(900px,calc(100vw - 32px))}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+#grid button{border:0;padding:0;background:none;height:168px;display:flex;align-items:center;justify-content:center}
+#grid img{max-width:100%;max-height:100%;border:1px solid #cfc8c6}
+#big{display:block;margin:0 auto 14px;max-width:100%;max-height:calc(88vh - 210px);border:1px solid #cfc8c6}
 dialog::backdrop{background:rgba(18,12,11,.7)}
 dialog :focus-visible{outline-color:var(--red)}
 dialog h2{margin:0;font:400 30px/1.1 "Bagel Fat One",Archivo,sans-serif}
@@ -96,6 +101,7 @@ summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
   <h1 id="title">Photobooth</h1>
   <button id="tray" hidden></button>
   <button id="link"><i class="led" id="led"></i><span id="linkt">Connect printer</span></button>
+  <button id="album" class="quiet">Album</button>
   <button id="setup" class="quiet">Setup</button>
  </header>
  <main id="stage">
@@ -131,6 +137,9 @@ summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
 
 <dialog id="qdlg" aria-labelledby="qh"><div class="top"><h2 id="qh">Prints</h2><button id="qclose">Done</button></div><div id="jobs"></div></dialog>
 
+<dialog id="adlg" aria-labelledby="ah"><div class="top"><h2 id="ah">Album</h2><button id="aclose">Done</button></div><p id="astat" role="status"></p><div id="grid"></div>
+ <div id="view" hidden><img id="big" alt="Saved print"><div class="two"><button id="aback">All pictures</button><button id="amail">Email it</button><button id="adel">Delete</button></div></div></dialog>
+
 <dialog id="mdlg" aria-labelledby="mh"><div class="top"><h2 id="mh">Email this print</h2><button id="mclose">Close</button></div>
  <form id="mform" novalidate><label class="lab" for="to">Where should it go?</label><input type="text" id="to" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="you@example.com"><small style="margin:8px 0 14px">For more than one, put a comma between them. The booth doesn’t keep addresses.</small><p id="mstat" role="status" hidden></p><button class="on" id="msend" style="width:100%;min-height:56px;font-size:18px">Send</button></form></dialog>
 
@@ -138,6 +147,7 @@ summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
  <div class="top"><h2 id="dh">Setup</h2><button id="close">Done</button></div>
  <section><label class="lab" for="caption">Words on the print</label><input type="text" id="caption" maxlength="28" autocomplete="off"><label class="ck"><input type="checkbox" id="date"> Add today’s date</label></section>
  <section><span class="lab">3×3 stickers</span><label class="ck"><input type="checkbox" id="stickers"> Offer the 3×3 layouts</label><small>Turn this on when 3×3 sticker paper is loaded.</small></section>
+ <section><span class="lab">Album</span><p id="albumstat"></p><div class="two"><button id="aclear">Delete every picture</button></div></section>
  <section><label class="lab" for="mailurl">Email prints</label><p id="mailstat" role="status"></p><input type="text" id="mailurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"><div class="two" style="margin-top:8px"><button id="mailcheck">Save and check</button></div></section>
  <section><span class="lab">Printer</span>
   <p id="pstat" role="status"></p>
@@ -324,7 +334,7 @@ const PAPERS=[
  {id:'check',name:'Checkers',ink:'#1a1210',d(x,w,h,z){fillAll(x,w,h,'#fff');x.fillStyle='#1a1210';for(let r=0;r*30<h;r++)for(let c=r%2;c*30<w;c+=2)if(clear(z,c*30+15,r*30+15,15))x.fillRect(c*30,r*30,30,30)}}];
 const by=(l,id)=>l.find(o=>o.id===id)||l[0], lay=()=>by(LAYOUTS,set.layout);
 set.paper=by(PAPERS,set.paper).id;set.look=by(LOOKS,set.look).id;
-let mode='setup',shots=[],stream=null,noCam=false,run=0,copies=1,emailing=null;
+let mode='setup',shots=[],stream=null,noCam=false,run=0,copies=1,emailing=null,stripId=0,unsaved=false,saveT=0;
 
 /* ---------- drawing the print ---------- */
 function tint(src,look){
@@ -370,7 +380,7 @@ async function jpeg(src,forPrinter){
 
 /* ---------- screen ---------- */
 let queued=false;
-function redraw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;compose($(mode==='review'?'print':'mini'))})}
+function redraw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;compose($(mode==='review'?'print':'mini'));if(mode==='review')touched()})}
 function layoutSvg(L){return `<svg viewBox="0 0 ${L.w} ${L.h}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 0H${L.w}V${L.h}H0z${L.slots.map(s=>`M${s[0]+18} ${s[1]+18}h${s[2]-36}v${s[3]-36}h${36-s[2]}z`).join('')}"/></svg>`}
 function group(box,list,key,inner,after){$(box).innerHTML=list.map(o=>`<button data-v="${o.id}" ${o.full?`aria-label="${o.full}"`:''}>${inner(o)}</button>`).join('');
  const mark=()=>{for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset.v===String(set[key]))};mark();
@@ -442,11 +452,11 @@ async function shoot(which){
  const L=lay();
  if(noCam&&!stream){ /* one photo per tap, since a file picker needs its own tap */
   const hole=Array.from({length:L.n},(_,i)=>i).find(i=>!shots[i]),p=await choose();if(!p)return;shots[which?which[0]:hole]=p;const n=shots.filter(Boolean).length;
-  if(n>=L.n){mode='review';note('')}else note(`Photo ${n} of ${L.n} added. Tap again for the next one.`);
+  if(n>=L.n){if(!which)stripId=Date.now();mode='review';note('')}else note(`Photo ${n} of ${L.n} added. Tap again for the next one.`);
   paint();redraw();return}
  if(!stream){await openCam();if(!stream)return}
  const my=++run,list=which||[...Array(L.n).keys()],back=mode,old=shots.slice(),undo=()=>{shots=old;$('frozen').hidden=true;$('count').textContent='';mode=back;paint();redraw()};
- if(which){shots=shots.slice();shots[which[0]]=null}else shots=[];
+ saveStrip();if(which){shots=shots.slice();shots[which[0]]=null}else shots=[];
  mode='shoot';note('');paint();redraw();
  for(const i of list){
   for(let t=set.timer;t>0;t--){$('count').textContent=t;beep(t===1?880:620,90);await sleep(1000);if(my!==run)return undo()}
@@ -456,8 +466,8 @@ async function shoot(which){
   $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
   const f=$('frozen');f.width=v.videoWidth;f.height=v.videoHeight;f.getContext('2d').drawImage(v,0,0);f.className=v.className;f.style.filter=v.style.filter;f.hidden=false;redraw();
   await sleep(1000);f.hidden=true;if(my!==run)return undo()}
- mode='review';if(!which)copies=1;note('Tap a photo to retake it.');paint();redraw()}
-function fresh(){shots=[];copies=1;mode='setup';paint();redraw()}
+ mode='review';if(!which){copies=1;stripId=Date.now()}note('Tap a photo to retake it.');paint();redraw()}
+function fresh(){saveStrip();shots=[];copies=1;mode='setup';paint();redraw()}
 $('shoot').onclick=()=>{beep(1,1);if(!stream&&!noCam)openCam();else shoot()};
 $('flip').onclick=()=>{set.facing=set.facing==='user'?'environment':'user';keep();openCam()};
 $('stop').onclick=()=>{run++;$('stop').hidden=true};
@@ -528,6 +538,37 @@ $('test').onclick=async()=>{const c=testCard();add(c,'4x6',1,await jpeg(c,true),
 $('tray').onclick=()=>{$('qdlg').showModal();paintJobs()};$('qclose').onclick=()=>$('qdlg').close();
 $('setup').onclick=()=>{paintPrinter();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));$('copy').textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('log'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected, now copy it'}setTimeout(()=>$('copy').textContent='Copy log',2500)};
+
+/* ---------- album: every finished strip is kept on this iPad, with no button ---------- */
+const ask=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+let dbp=null,albumQ=Promise.resolve(),urls=[],open1=null;
+function album(){return dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open('photobooth',1);q.onupgradeneeded=()=>{q.result.createObjectStore('thumbs');q.result.createObjectStore('pics')};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}).catch(e=>{dbp=null;throw e}))}
+async function write(fn){const t=(await album()).transaction(['thumbs','pics'],'readwrite'),end=new Promise((ok,no)=>{t.oncomplete=ok;t.onabort=t.onerror=()=>no(t.error)});fn(t.objectStore('thumbs'),t.objectStore('pics'));await end}
+const read=async(store,how,...a)=>ask((await album()).transaction(store).objectStore(store)[how](...a));
+function touched(){if(!stripId)return;unsaved=true;clearTimeout(saveT);saveT=setTimeout(saveStrip,400)}
+/* The picture is copied here at once, so Start over or the next guests can't change it while it saves. A retake or new paper replaces the same entry. */
+function saveStrip(){clearTimeout(saveT);if(!unsaved||mode!=='review')return;unsaved=false;const id=stripId,c=compose(document.createElement('canvas'));
+ albumQ=albumQ.then(async()=>{const k=Math.min(1,360/Math.max(c.width,c.height)),t=document.createElement('canvas');t.width=c.width*k;t.height=c.height*k;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  const [p,q]=await Promise.all([jpeg(c,false),jpeg(t,false)].map(async b=>(await b).arrayBuffer()));await write((a,b)=>{a.put(q,id);b.put(p,id)});countAlbum()})
+ .catch(e=>{log('Album: '+(e&&e.name)+' '+(e&&e.message));note('That picture didn’t save to the album. The iPad may be out of space.',8000)})}
+const plural=n=>n===1?'1 picture':`${n} pictures`;
+async function countAlbum(){try{const n=await read('thumbs','count');$('album').textContent=n?`Album (${n})`:'Album';$('albumstat').textContent=`${plural(n)} saved on this iPad.`;$('aclear').disabled=!n}catch(e){log('Album: '+e.name);$('albumstat').textContent='This browser isn’t letting the booth save pictures.';$('aclear').disabled=true}}
+const jpg=b=>new Blob([b],{type:'image/jpeg'}),url=b=>{const u=URL.createObjectURL(jpg(b));urls.push(u);return u},drop=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]};
+/* A second tap within four seconds confirms */
+function twice(b,words,fn){let t=0;const was=b.textContent,off=()=>{clearTimeout(t);t=0;b.textContent=was};b.onclick=()=>{if(!t){b.textContent=words;t=setTimeout(off,4000);return}off();fn()};return off}
+async function showGrid(){open1=null;$('view').hidden=true;$('grid').hidden=false;$('ah').textContent='Album';drop();
+ try{await albumQ;const [ids,th]=await Promise.all([read('thumbs','getAllKeys'),read('thumbs','getAll')]);$('astat').hidden=!!ids.length;$('astat').textContent='Every finished picture lands here by itself. None yet.';
+  $('grid').replaceChildren(...ids.map((id,i)=>{const b=document.createElement('button'),m=new Image();m.src=url(th[i]);m.alt='Picture from '+when(id);b.append(m);b.onclick=()=>showOne(id);return b}).reverse())}
+ catch(e){log('Album: '+e.name);$('grid').replaceChildren();$('astat').hidden=false;$('astat').textContent='The album couldn’t be opened. Reload the page and try again.'}}
+const when=id=>new Date(id).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+async function showOne(id){calm();const b=await read('pics','get',id);if(!b)return showGrid();open1={id,pic:jpg(b)};$('big').src=url(b);$('ah').textContent=when(id);$('amail').hidden=!set.mail;$('grid').hidden=true;$('view').hidden=false;$('adlg').scrollTop=0}
+$('album').onclick=()=>{$('adlg').showModal();showGrid()};$('aclose').onclick=()=>$('adlg').close();$('adlg').onclose=()=>{$('grid').replaceChildren();$('big').removeAttribute('src');drop()};
+$('aback').onclick=showGrid;$('amail').onclick=()=>openMail(open1.pic);
+const calm=twice($('adel'),'Tap again to delete',async()=>{const id=open1.id;if(id===stripId)stripId=0;await write((a,b)=>{a.delete(id);b.delete(id)});countAlbum();showGrid()});
+twice($('aclear'),'Tap again to delete them all',async()=>{stripId=0;await albumQ;await write((a,b)=>{a.clear();b.clear()});countAlbum()});
+addEventListener('pagehide',saveStrip);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveStrip()});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(k=>log('Album storage '+(k?'is protected':'is not protected')),()=>{});
+countAlbum();
 
 /* ---------- email: goes to the host's own Google script (mail/Code.gs), whose address is kept only on this iPad ---------- */
 async function post(url,data){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);

@@ -16,3 +16,7 @@ Guests can type an address in the booth and get their print by email. The page c
 4. On the iPad, open Setup in the booth, paste the address under "Email prints", and tap Save and check.
 
 Keep that address out of this repository: anyone who has it can make the script send. Remove the deployment when the party is over.
+
+## Album
+
+Every finished picture saves itself into the booth's Album, in this browser's storage on the iPad. Clearing the browser's website data, or removing the browser app, deletes it. It does not go into the iPad's Photos app.
