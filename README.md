@@ -19,4 +19,4 @@ Keep that address out of this repository: anyone who has it can make the script 
 
 ## Album
 
-Every finished picture saves itself into the booth's Album, in this browser's storage on the iPad. Clearing the browser's website data, or removing the browser app, deletes it. It does not go into the iPad's Photos app.
+Every finished picture saves itself into the booth's Album, in this browser's storage on the iPad. Clearing the browser's website data, or removing the browser app, deletes it. It does not go into the iPad's Photos app. To copy the pictures out, open Setup and tap Save them all.

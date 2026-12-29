@@ -148,7 +148,7 @@ summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
  <div class="top"><h2 id="dh">Setup</h2><button id="close">Done</button></div>
  <section><label class="lab" for="caption">Words on the print</label><input type="text" id="caption" maxlength="28" autocomplete="off"><label class="ck"><input type="checkbox" id="date"> Add today’s date</label></section>
  <section><span class="lab">3×3 stickers</span><label class="ck"><input type="checkbox" id="stickers"> Offer the 3×3 layouts</label><small>Turn this on when 3×3 sticker paper is loaded.</small></section>
- <section><span class="lab">Album</span><p id="albumstat"></p><div class="two"><button id="aclear">Delete every picture</button></div></section>
+ <section><span class="lab">Album</span><p id="albumstat"></p><div class="two"><button class="on" id="asave">Save them all</button><button id="aclear">Delete every picture</button></div><small id="asaid" role="status" style="margin-top:8px" hidden></small></section>
  <section><label class="lab" for="mailurl">Email prints</label><p id="mailstat" role="status"></p><input type="text" id="mailurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"><div class="two" style="margin-top:8px"><button id="mailcheck">Save and check</button><button id="mailoff">Turn off email</button></div></section>
  <section><span class="lab">Printer</span>
   <p id="pstat" role="status"></p>
@@ -564,7 +564,7 @@ function saveStrip(){clearTimeout(saveT);if(!unsaved||mode!=='review')return;uns
   const [p,q]=await Promise.all([jpeg(c,false),jpeg(t,false)].map(async b=>(await b).arrayBuffer()));await write((a,b)=>{a.put(q,id);b.put(p,id)});countAlbum()})
  .catch(e=>{log('Album: '+(e&&e.name)+' '+(e&&e.message));note('That picture didn’t save to the album. The iPad may be out of space.',8000)})}
 const plural=n=>n===1?'1 picture':`${n} pictures`;
-async function countAlbum(){try{const n=await read('thumbs','count');$('album').textContent=n?`Album (${n})`:'Album';$('albumstat').textContent=`${plural(n)} saved on this iPad.`;$('aclear').disabled=!n}catch(e){log('Album: '+e.name);$('albumstat').textContent='This browser isn’t letting the booth save pictures.';$('aclear').disabled=true}}
+async function countAlbum(){try{const n=await read('thumbs','count');$('album').textContent=n?`Album (${n})`:'Album';$('albumstat').textContent=`${plural(n)} saved on this iPad.`;$('aclear').disabled=$('asave').disabled=!n}catch(e){log('Album: '+e.name);$('albumstat').textContent='This browser isn’t letting the booth save pictures.';$('aclear').disabled=$('asave').disabled=true}}
 const jpg=b=>new Blob([b],{type:'image/jpeg'}),url=b=>{const u=URL.createObjectURL(jpg(b));urls.push(u);return u},drop=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]};
 /* A second tap within four seconds confirms */
 function twice(b,words,fn){let t=0;const was=b.textContent,off=()=>{clearTimeout(t);t=0;b.textContent=was};b.onclick=()=>{if(!t){b.textContent=words;t=setTimeout(off,4000);return}off();fn()};return off}
@@ -577,7 +577,29 @@ async function showOne(id){calm();const b=await read('pics','get',id);if(!b)retu
 $('album').onclick=()=>{$('adlg').showModal();showGrid()};$('aclose').onclick=()=>$('adlg').close();$('adlg').onclose=()=>{$('grid').replaceChildren();$('big').removeAttribute('src');drop()};
 $('aback').onclick=showGrid;$('amail').onclick=()=>openMail(open1.pic);
 const calm=twice($('adel'),'Tap again to delete',async()=>{const id=open1.id;if(id===stripId)stripId=0;await write((a,b)=>{a.delete(id);b.delete(id)});countAlbum();showGrid()});
-twice($('aclear'),'Tap again to delete them all',async()=>{stripId=0;await albumQ;await write((a,b)=>{a.clear();b.clear()});countAlbum()});
+twice($('aclear'),'Tap again to delete them all',async()=>{stripId=0;saveReset();said('');await albumQ;await write((a,b)=>{a.clear();b.clear()});countAlbum()});
+/* Save them all: the iPad's share sheet can put a batch straight into Photos. A browser without one downloads a zip instead. */
+const BATCH=40;let saveFrom=0,ready=null;
+const stamp=id=>{const d=new Date(id),p=(n,k=2)=>String(n).padStart(k,'0');return`photobooth-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}-${p(d.getMilliseconds(),3)}.jpg`};
+function said(t){$('asaid').textContent=t;$('asaid').hidden=!t}
+function saveReset(){saveFrom=0;ready=null;$('asave').textContent='Save them all'}
+async function files(ids){const out=[];for(const id of ids){const b=await read('pics','get',id);if(b)out.push(new File([b],stamp(id),{type:'image/jpeg',lastModified:id}))}return out}
+const crcT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n>>>0});
+/* a plain zip with no compression, since JPEGs don't shrink */
+async function zip(list){const parts=[],dir=[];let at=0;for(const f of list){const b=new Uint8Array(await f.arrayBuffer()),name=new TextEncoder().encode(f.name),d=new Date(f.lastModified);let c=~0;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^c>>>8;c=~c>>>0;
+  const common=v=>{v.u16(20);v.u16(0x800);v.u16(0);v.u16(d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1);v.u16(d.getFullYear()-1980<<9|d.getMonth()+1<<5|d.getDate());v.u32(c);v.u32(b.length);v.u32(b.length);v.u16(name.length);v.u16(0)},rec=(n,fn)=>{const a=new Uint8Array(n),w=new DataView(a.buffer);let o=0;fn({u16(x){w.setUint16(o,x,true);o+=2},u32(x){w.setUint32(o,x,true);o+=4}});return a};
+  parts.push(rec(30,v=>{v.u32(0x04034b50);common(v)}),name,b);const here=at;dir.push(rec(46,v=>{v.u32(0x02014b50);v.u16(20);common(v);v.u16(0);v.u16(0);v.u16(0);v.u32(0);v.u32(here)}),name);at+=30+name.length+b.length}
+ const size=dir.reduce((n,p)=>n+p.length,0),end=new Uint8Array(22),w=new DataView(end.buffer);w.setUint32(0,0x06054b50,true);w.setUint16(8,list.length,true);w.setUint16(10,list.length,true);w.setUint32(12,size,true);w.setUint32(16,at,true);return new Blob([...parts,...dir,end],{type:'application/zip'})}
+$('asave').onclick=async()=>{const b=$('asave');if(b.disabled)return;b.disabled=true;
+ try{if(!ready){said('Getting the pictures');await albumQ;const ids=await read('pics','getAllKeys'),sheet=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]})),part=sheet?ids.slice(saveFrom,saveFrom+BATCH):ids;
+   ready={sheet,total:ids.length,files:await files(part)};log(`Saving ${part.length} of ${ids.length}, ${sheet?'share sheet':'zip'}`)}
+  const {sheet,total,files:list}=ready;
+  if(sheet){await navigator.share({files:list});saveFrom+=list.length;ready=null;
+   if(saveFrom<total){b.textContent=`Save the next ${Math.min(BATCH,total-saveFrom)}`;said(`${saveFrom} of ${total} handed over.`)}else{saveReset();said(`${total===1?'1 picture':`All ${total} pictures`} handed over. Check Photos before you delete them here.`)}}
+  else{const a=document.createElement('a'),u=URL.createObjectURL(await zip(list));a.href=u;a.download='photobooth-album.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);saveReset();said(`Downloading ${plural(total)} in one zip file. Check it before you delete them here.`)}}
+ catch(e){if(e.name==='AbortError')said('Not saved. Tap again when you’re ready.');else if(e.name==='NotAllowedError'&&ready){b.textContent='Ready, tap to save';said('The pictures are ready.')}else{log('Save all: '+e.name+' '+e.message);saveReset();said('Couldn’t save the pictures. Reload the page and try again.')}}
+ finally{b.disabled=false}};
+$('dlg').addEventListener('close',()=>{saveReset();said('')});
 addEventListener('pagehide',saveStrip);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveStrip()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(k=>log('Album storage '+(k?'is protected':'is not protected')),()=>{});
 countAlbum();
