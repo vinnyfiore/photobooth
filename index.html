@@ -148,7 +148,7 @@ summary{min-height:44px;padding-top:10px;font-weight:600;cursor:pointer}
  <section><label class="lab" for="caption">Words on the print</label><input type="text" id="caption" maxlength="28" autocomplete="off"><label class="ck"><input type="checkbox" id="date"> Add today’s date</label></section>
  <section><span class="lab">3×3 stickers</span><label class="ck"><input type="checkbox" id="stickers"> Offer the 3×3 layouts</label><small>Turn this on when 3×3 sticker paper is loaded.</small></section>
  <section><span class="lab">Album</span><p id="albumstat"></p><div class="two"><button id="aclear">Delete every picture</button></div></section>
- <section><label class="lab" for="mailurl">Email prints</label><p id="mailstat" role="status"></p><input type="text" id="mailurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"><div class="two" style="margin-top:8px"><button id="mailcheck">Save and check</button></div></section>
+ <section><label class="lab" for="mailurl">Email prints</label><p id="mailstat" role="status"></p><input type="text" id="mailurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"><div class="two" style="margin-top:8px"><button id="mailcheck">Save and check</button><button id="mailoff">Turn off email</button></div></section>
  <section><span class="lab">Printer</span>
   <p id="pstat" role="status"></p>
   <div id="nobt" hidden><p>This browser can’t reach Bluetooth, so it can’t print. Safari and Chrome on iPad don’t offer it to web pages. Open this page in <a href="https://apps.apple.com/app/id1492822055">Bluefy</a>, a free browser that does. You can still take and save photos here.</p></div>
@@ -587,11 +587,13 @@ $('mform').onsubmit=async e=>{e.preventDefault();if($('msend').disabled)return;
  try{const r=await post(set.mail,{to,words:set.caption.trim(),photo:await b64(pic)});if(!r.ok)throw new Error(r.error||'The mail script couldn’t send it.');
   if(emailing===pic&&$('mdlg').open){mailSay('Sent.');$('msend').textContent='Sent';setTimeout(()=>{if(emailing===pic)$('mdlg').close()},1400)}}
  catch(x){if(emailing===pic&&$('mdlg').open){mailSay(x.message,true);$('msend').disabled=false;$('msend').textContent='Try again'}else note('An email didn’t go through. '+x.message,8000)}};
-$('mailurl').value=set.mail;
-async function checkMail(){const u=$('mailurl').value.trim(),say=(t,bad)=>{$('mailstat').textContent=t;$('mailstat').className=bad?'bad':''};
+/* Once saved, the address is never shown again, since guests can open Setup */
+function mailBox(){$('mailurl').value='';$('mailurl').hidden=!!set.mail;$('mailoff').hidden=!set.mail;$('mailcheck').textContent=set.mail?'Check it works':'Save and check'}
+async function checkMail(){const u=set.mail||$('mailurl').value.trim(),say=(t,bad)=>{$('mailstat').textContent=t;$('mailstat').className=bad?'bad':''};
  if(!u){set.mail='';keep();paint();return say('Off. Paste the address of your mail script to turn it on.')}
  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u))return say('That isn’t a script address. It starts with https://script.google.com/macros/s/ and ends with /exec.',true);
- say('Checking');try{const r=await post(u);if(!r.ok)throw new Error(r.error||'The script answered with an error.');set.mail=u;keep();paint();say(`On. ${r.left} emails left today.`)}catch(e){say(e.message,true)}}
+ say('Checking');try{const r=await post(u);if(!r.ok)throw new Error(r.error||'The script answered with an error.');set.mail=u;keep();paint();mailBox();say(`On. ${r.left} emails left today.`)}catch(e){say(e.message,true)}}
+mailBox();twice($('mailoff'),'Tap again to turn off',()=>{set.mail='';keep();paint();mailBox();$('mailstat').className='';$('mailstat').textContent='Off. Paste the address of your mail script to turn it on.'});
 $('mailcheck').onclick=checkMail;$('mailstat').textContent=set.mail?'On.':'Off. Paste the address of your mail script to turn it on.';
 
 log(hasBt?'Bluetooth is offered by this browser':'This browser offers no Bluetooth');log(navigator.userAgent);log(framed?'Running inside a frame':'Running as its own page');
