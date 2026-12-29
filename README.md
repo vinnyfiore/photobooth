@@ -20,3 +20,7 @@ Keep that address out of this repository: anyone who has it can make the script 
 ## Album
 
 Every finished picture saves itself into the booth's Album, in this browser's storage on the iPad. Clearing the browser's website data, or removing the browser app, deletes it. It does not go into the iPad's Photos app. To copy the pictures out, open Setup and tap Save them all.
+
+## Setup passcode
+
+Setup can ask for a 4-digit passcode, set at the top of Setup and kept only on the iPad. It keeps guests out, but it isn't strong security. If you forget it, open the page with `#forgot-passcode` on the end of the address: that clears the passcode and keeps the album and every other setting.
